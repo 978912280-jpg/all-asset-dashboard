@@ -522,9 +522,11 @@
     var cryptoItems = items.filter(function (i) { return i.group === "crypto"; });
     var btcItems = cryptoItems.filter(function (i) { return i.id === "BTC"; });
     var solItems = cryptoItems.filter(function (i) { return i.id === "SOL"; });
-    var restItems = cryptoItems.filter(function (i) { return i.id !== "BTC" && i.id !== "SOL"; });
+    var bgsolItems = cryptoItems.filter(function (i) { return i.id === "BGSOL"; });
+    var restItems = cryptoItems.filter(function (i) { return ["BTC", "SOL", "BGSOL"].indexOf(i.id) < 0; });
     if (btcItems.length) slices.push({ label: "BTC", full: "BTC", value: sumBy(btcItems), color: colors.crypto });
     if (solItems.length) slices.push({ label: "SOL", full: "SOL", value: sumBy(solItems), color: shade(colors.crypto, 0.22) });
+    if (bgsolItems.length) slices.push({ label: "BGSOL", full: "BGSOL（链上精选质押 SOL）", value: sumBy(bgsolItems), color: shade(colors.crypto, 0.32) });
     if (restItems.length) {
       slices.push({
         label: "其他币种", full: "其他加密货币：" + restItems.map(function (i) { return i.id; }).join("、"),
