@@ -1253,6 +1253,9 @@ def main():
 
     # ---- 按成本账本（净入金校准 + Bitget 成交）补齐加密币的成本与逐项盈亏 ----
     cost_map, qty_net, calib_shares, qty_recent = load_cost_total()
+    # 链上精选代币（BGSOL 等）继承底层币成本
+    elite_alias = {str(e.get("productCoin") or "").upper(): str(e.get("baseCoin") or "").upper()
+                   for e in ((_read_json(Path(ROOT) / "data" / "bitget_account.json") or {}).get("elite") or [])}
     if cost_map:
         for row in crypto_rows:
             if row["group"] != CRYPTO_GROUP:
