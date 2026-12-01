@@ -33,7 +33,7 @@ import sources  # noqa: E402
 CST = timezone(timedelta(hours=8))
 # 页面版本（同时作为缓存键）：与 holdings.json 的 meta.version 保持一致。
 # 发布规则：每次上线改动 +0.0.1；分位到 10 进 1（1.0.9 → 1.1.0）。
-PAGE_VERSION = "1.5.7"
+PAGE_VERSION = "1.5.8"
 PAGE_DATE = ""  # 留空则使用构建当天日期，避免版本括号里的日期长期不变
 TRADITIONAL_GROUP = "traditional"
 CRYPTO_GROUP = "crypto"
@@ -372,6 +372,11 @@ def load_crypto_from_account(cfg, rate, prev_items=None):
         c = str(m.get("coin") or "").upper()
         amt = float(m.get("amount") or 0)
         if not c or amt <= 0:
+            continue
+        have = coins.get(c) or {}
+        if float(have.get("earn") or 0) > 0 or float(have.get("spot") or 0) > 0:
+            # 接口已经能读到该币（如链上精选 BGSOL 已按底层 SOL 返回），手工登记只作兜底，跳过避免重复
+            print("      手工登记跳过：%s 接口已返回 %.8f，改用接口数据" % (c, float(have.get("earn") or 0)))
             continue
         d = coins.setdefault(c, {"spot": 0.0, "earn": 0.0, "futures": 0.0})
         d["earn"] = round(float(d.get("earn") or 0) + amt, 10)

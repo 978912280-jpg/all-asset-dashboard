@@ -30,6 +30,7 @@ OUT = Path(__file__).resolve().parent.parent / "data" / "bitget_account.json"
 V3_ASSETS = "/api/v3/account/assets"
 V3_SAVINGS = "/api/v3/earn/savings/assets"
 V3_POSITIONS = "/api/v3/position/current-position"
+V3_ELITE = "/api/v3/earn/elite-assets"
 V2_SPOT = "/api/v2/spot/account/assets"
 V2_EARN = "/api/v2/earn/account/assets"
 
@@ -84,6 +85,29 @@ def fetch_v3(key, secret, passphrase, log=print):
     except Exception as e:  # noqa: BLE001
         log("      [warn] v3 理财接口失败：%s" % str(e)[:90])
 
+    # 链上精选（PoolX 等）：返回的是底层币数量（如 BGSOL → SOL），按 subscriptionCoin 记
+    elite = []
+    try:
+        data = L._get(V3_ELITE, {}, key, secret, passphrase, timeout=20)
+        rs = (data.get("resultList") if isinstance(data, dict) else None) or []
+        raw["elite"] = {"count": len(rs)}
+        for r in rs:
+            base = str(r.get("subscriptionCoin") or r.get("productCoin") or "").upper()
+            amt = _num(r.get("holdingAmount"))
+            if base and amt > 0:
+                _bump(coins, base, "earn", amt)
+            elite.append({
+                "productCoin": r.get("productCoin"), "baseCoin": base,
+                "holdingAmount": amt, "exchangeAmount": _num(r.get("exchangeAmount")),
+                "usdtValue": _num(r.get("usdtHoldingAmount")),
+                "apr": r.get("apr"), "totalProfit": _num(r.get("totalProfit")),
+            })
+            log("      [v3] 链上精选：%s %.8f（折 %s %.8f）" % (
+                r.get("productCoin"), _num(r.get("exchangeAmount")), base, amt))
+        ok += 1
+    except Exception as e:  # noqa: BLE001
+        log("      [warn] v3 链上精选接口失败：%s" % str(e)[:90])
+
     for ptype in ("COIN-FUTURES", "USDT-FUTURES", "USDC-FUTURES"):
         try:
             data = L._get(V3_POSITIONS, {"category": ptype}, key, secret, passphrase, timeout=20)
@@ -96,6 +120,7 @@ def fetch_v3(key, secret, passphrase, log=print):
             log("      [warn] v3 持仓接口(%s)失败：%s" % (ptype, str(e)[:80]))
 
     raw["earn_profit"] = profit
+    raw["elite_items"] = elite
     return (coins, raw, "uta") if ok else (None, raw, None)
 
 
