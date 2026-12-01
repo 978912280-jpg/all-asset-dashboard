@@ -33,7 +33,7 @@ import sources  # noqa: E402
 CST = timezone(timedelta(hours=8))
 # 页面版本（同时作为缓存键）：与 holdings.json 的 meta.version 保持一致。
 # 发布规则：每次上线改动 +0.0.1；分位到 10 进 1（1.0.9 → 1.1.0）。
-PAGE_VERSION = "1.5.9"
+PAGE_VERSION = "1.6.0"
 PAGE_DATE = ""  # 留空则使用构建当天日期，避免版本括号里的日期长期不变
 TRADITIONAL_GROUP = "traditional"
 CRYPTO_GROUP = "crypto"
@@ -395,12 +395,19 @@ def load_crypto_from_account(cfg, rate, prev_items=None):
         return None, None
     # 价格：稳定币按 1，其余取 Bitget 实时行情
     live = sources.bitget_prices([c for c in coins if c not in STABLE_COINS])
-    elite_map = {str(e.get("baseCoin") or "").upper(): e
+    elite_map = {str(e.get("productCoin") or "").upper(): e
                  for e in ((acct or {}).get("elite") or [])}
+    elite_alias = {k: str(v.get("baseCoin") or "").upper() for k, v in elite_map.items()}
     rows = []
     for coin, v in sorted(coins.items(), key=lambda kv: -float(kv[1].get("total") or 0)):
         amt = float(v.get("total") or 0)
         price = 1.0 if coin in STABLE_COINS else (live.get(coin) or 0)
+        if coin in elite_map:
+            # 链上精选代币（BGSOL）无独立行情：底层币价 ÷ 每份兑换的底层数量
+            rateb = float(elite_map[coin].get("exchangeRate") or 0)
+            base = elite_alias.get(coin) or ""
+            if rateb > 0 and live.get(base):
+                price = live[base] / rateb
         if not price:
             # 无实时价时退回上游快照价（若能取到），否则跳过该币
             continue
@@ -426,15 +433,16 @@ def load_crypto_from_account(cfg, rate, prev_items=None):
             "price_source": "Bitget 实时价" if not is_cash else "面值",
             "price_ts": (acct or {}).get("updated_at"),
             "pending": False,
-            "note": ("Bitget 现货 %.6g + 理财 %.6g" % (
+            "note": ("Bitget 链上精选 %s %.6f（≈ %.6f %s，APR %s%%）" % (
+                coin, float(v.get("earn") or 0), float(elite_map[coin].get("holdingAmount") or 0),
+                elite_alias.get(coin) or "", elite_map[coin].get("apr"))
+                if coin in elite_map else "Bitget 现货 %.6g + 理财 %.6g" % (
                 float(v.get("spot") or 0), float(v.get("earn") or 0) - float(v.get("manual") or 0))
                 + (" + 合约保证金 %.6g" % float(v.get("futures") or 0)
                    if float(v.get("futures") or 0) > 0 else "")
                 + (" + 质押赚币 %.6g（手工登记）" % float(v.get("manual") or 0)
                    if float(v.get("manual") or 0) > 0 else "")
-                + ("（链上精选 %s %.6g，APR %s%%）" % (
-                    elite_map[coin].get("productCoin"), float(elite_map[coin].get("exchangeAmount") or 0),
-                    elite_map[coin].get("apr")) if coin in elite_map else "")) if not is_cash else "Bitget 账户",
+                ) if not is_cash else "Bitget 账户",
         })
     if not rows:
         return None, None
@@ -1250,13 +1258,16 @@ def main():
             if row["group"] != CRYPTO_GROUP:
                 continue
             coin = str(row["id"]).upper()
-            if coin not in cost_map:
+            # 链上精选代币沿用底层币（BGSOL 用 SOL）的累计成本
+            cost_coin = elite_alias.get(coin, coin)
+            if cost_coin not in cost_map:
                 continue
-            usdt = float(cost_map[coin] or 0)
+            usdt = float(cost_map[cost_coin] or 0)
             # 成交当晚快照份额可能还没跟上：此时成本已累加但市值未增加，会把亏损虚增。
             # 用「校准份额 + 成交净数量 − 当前快照份额」的缺口，按单位成本暂缓对应成本。
             pending_usdt = 0.0
-            expected = float(calib_shares.get(coin) or 0) + float(qty_net.get(coin) or 0)
+            expected = 0.0 if coin in elite_alias else (
+                float(calib_shares.get(coin) or 0) + float(qty_net.get(coin) or 0))
             actual = float(row.get("shares") or 0)
             if expected > 0 and actual > 0 and usdt > 0:
                 gap = expected - actual
@@ -1280,7 +1291,8 @@ def main():
             row["pnl_cny"] = r2((row["value_cny"] or 0) - cost_cny, 2)
             row["pnl_pct"] = r2(row["pnl_cny"] / cost_cny * 100, 2) if cost_cny else None
             row["cost_source"] = "净入金校准 + Bitget 成交" + (
-                "（含 %.2f USDT 成交待份额更新）" % pending_usdt if pending_usdt else "")
+                "（含 %.2f USDT 成交待份额更新）" % pending_usdt if pending_usdt else "") + (
+                "（沿用 %s 累计成本，按 %s 份额折算）" % (cost_coin, coin) if cost_coin != coin else "")
 
         # 账本里完全没有成本记录的币：只可能是奖励/派息/空投，或校准前就持有。
         # 一律按 0 成本记账（盈亏 = 全部市值），并标注来源，避免显示成「未计算」。

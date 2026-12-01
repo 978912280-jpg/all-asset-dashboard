@@ -93,12 +93,16 @@ def fetch_v3(key, secret, passphrase, log=print):
         raw["elite"] = {"count": len(rs)}
         for r in rs:
             base = str(r.get("subscriptionCoin") or r.get("productCoin") or "").upper()
+            token = str(r.get("productCoin") or "").upper()
             amt = _num(r.get("holdingAmount"))
-            if base and amt > 0:
-                _bump(coins, base, "earn", amt)
+            units = _num(r.get("exchangeAmount"))
+            # 记代币本体（BGSOL 37.2096），底层 SOL 数量用于价格换算
+            if token and units > 0:
+                _bump(coins, token, "earn", units)
             elite.append({
-                "productCoin": r.get("productCoin"), "baseCoin": base,
-                "holdingAmount": amt, "exchangeAmount": _num(r.get("exchangeAmount")),
+                "productCoin": token, "baseCoin": base,
+                "holdingAmount": amt, "exchangeAmount": units,
+                "exchangeRate": _num(r.get("exchangeRate")),
                 "usdtValue": _num(r.get("usdtHoldingAmount")),
                 "apr": r.get("apr"), "totalProfit": _num(r.get("totalProfit")),
             })
