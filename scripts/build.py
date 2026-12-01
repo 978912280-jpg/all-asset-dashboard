@@ -33,7 +33,7 @@ import sources  # noqa: E402
 CST = timezone(timedelta(hours=8))
 # 页面版本（同时作为缓存键）：与 holdings.json 的 meta.version 保持一致。
 # 发布规则：每次上线改动 +0.0.1；分位到 10 进 1（1.0.9 → 1.1.0）。
-PAGE_VERSION = "1.5.8"
+PAGE_VERSION = "1.5.9"
 PAGE_DATE = ""  # 留空则使用构建当天日期，避免版本括号里的日期长期不变
 TRADITIONAL_GROUP = "traditional"
 CRYPTO_GROUP = "crypto"
@@ -395,6 +395,8 @@ def load_crypto_from_account(cfg, rate, prev_items=None):
         return None, None
     # 价格：稳定币按 1，其余取 Bitget 实时行情
     live = sources.bitget_prices([c for c in coins if c not in STABLE_COINS])
+    elite_map = {str(e.get("baseCoin") or "").upper(): e
+                 for e in ((acct or {}).get("elite") or [])}
     rows = []
     for coin, v in sorted(coins.items(), key=lambda kv: -float(kv[1].get("total") or 0)):
         amt = float(v.get("total") or 0)
@@ -429,7 +431,10 @@ def load_crypto_from_account(cfg, rate, prev_items=None):
                 + (" + 合约保证金 %.6g" % float(v.get("futures") or 0)
                    if float(v.get("futures") or 0) > 0 else "")
                 + (" + 质押赚币 %.6g（手工登记）" % float(v.get("manual") or 0)
-                   if float(v.get("manual") or 0) > 0 else "")) if not is_cash else "Bitget 账户",
+                   if float(v.get("manual") or 0) > 0 else "")
+                + ("（链上精选 %s %.6g，APR %s%%）" % (
+                    elite_map[coin].get("productCoin"), float(elite_map[coin].get("exchangeAmount") or 0),
+                    elite_map[coin].get("apr")) if coin in elite_map else "")) if not is_cash else "Bitget 账户",
         })
     if not rows:
         return None, None

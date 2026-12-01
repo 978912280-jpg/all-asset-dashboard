@@ -174,6 +174,7 @@ def main():
         "source": "bitget_account",
         "mode": mode,
         "earn_profit": (raw or {}).get("earn_profit") or {},
+        "elite": (raw or {}).get("elite_items") or [],
         "coins": {c: {k: round(vv, 10) for k, vv in d.items()} for c, d in sorted(coins.items())},
     }
     OUT.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
