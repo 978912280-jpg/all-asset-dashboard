@@ -611,23 +611,22 @@ def main():
         uniq[k_tr(t)] = t
     transfers = list(uniq.values())
 
-    # 美股划转去重：v2 账单与 v3 流水会把同一笔各记一次（数量可能差手续费尾数）
-    seen = {}
-    for t in transfers:
-        if "美股" not in str(t.get("kind")):
+    # 美股划转去重：v2 账单与 v3 流水会把同一笔各记一次，数量相差手续费尾数（<0.5%）
+    stock_rows = [t for t in transfers if "美股" in str(t.get("kind"))]
+    keep, drop = [], set()
+    for t in sorted(stock_rows, key=lambda x: -abs(float(x.get("qty") or 0))):
+        base = (str(t.get("day") or "")[:10], str(t.get("coin") or "").upper(), str(t.get("kind")))
+        q = abs(float(t.get("qty") or 0))
+        dup = [k for k in keep if k["_g"] == base and q and abs(k["_q"] - q) / k["_q"] <= 0.005]
+        if dup:
+            drop.add(id(t))
             continue
-        key = (str(t.get("day") or "")[:10], str(t.get("coin") or "").upper(),
-               str(t.get("kind")), round(float(t.get("qty") or 0), 2))
-        t["_k"] = key
-    uniq_stock, others = {}, []
-    for t in transfers:
-        if t.get("_k") is None:
-            others.append(t)
-        else:
-            uniq_stock.setdefault(t["_k"], t)
-    for t in uniq_stock.values():
-        t.pop("_k", None)
-    transfers = others + list(uniq_stock.values())
+        t["_g"], t["_q"] = base, q
+        keep.append(t)
+    for t in stock_rows:
+        if id(t) not in drop:
+            t.pop("_g", None), t.pop("_q", None)
+    transfers = [t for t in transfers if id(t) not in drop]
 
     # 划入美股：净额 = 划入 − 划出（只算划入会把金额算大）
     dep_stock = sum((t["value_usdt"] or 0) for t in transfers if "划入美股" in str(t.get("kind")))
