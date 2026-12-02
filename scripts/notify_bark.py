@@ -3,6 +3,7 @@
 环境变量：
   BARK_KEY     必填，Bark App 里的 key（也接受完整 https://api.day.app/xxx 形式）
   BARK_SERVER  可选，自建服务地址，默认 https://api.day.app
+  BARK_SOUND   可选，通知音效名，默认 healthnotification（系统健康提醒音）
 """
 
 import json
@@ -72,6 +73,7 @@ def send(key, server, title, body):
         "group": "资产统计",
         "icon": "https://978912280-jpg.github.io/all-asset-dashboard/favicon.ico",
         "level": "active",
+        "sound": (os.environ.get("BARK_SOUND") or "healthnotification").strip(),
     }, ensure_ascii=False).encode("utf-8")
     req = urllib.request.Request(url, data=payload, method="POST",
                                  headers={"Content-Type": "application/json; charset=utf-8"})
@@ -93,7 +95,8 @@ def main():
     title, body = build_message(data)
     try:
         status, text = send(key, server, title, body)
-        print("    Bark 推送：HTTP %s %s" % (status, text[:160]))
+        print("    Bark 推送：HTTP %s 音效=%s %s" % (
+            status, (os.environ.get("BARK_SOUND") or "healthnotification").strip(), text[:160]))
     except urllib.error.URLError as e:
         print("    [warn] Bark 推送失败：%s" % e)
         return 1
