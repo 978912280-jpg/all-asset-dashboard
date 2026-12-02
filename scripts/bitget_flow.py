@@ -30,6 +30,7 @@ import bitget_ledger as L
 
 CST = timezone(timedelta(hours=8))
 ROOT = Path(__file__).resolve().parent.parent
+PATH_HOLD = ROOT / "data"
 DATA = ROOT / "data"
 EVENTS = DATA / "crypto_events.json"
 COST = DATA / "crypto_cost.json"
@@ -563,6 +564,42 @@ def main():
     misc_trades = _merge(misc_trades, prev.get("misc") or [], k_misc)
     earn_daily = _merge(earn_daily, prev.get("earn_daily") or [],
                         lambda x: "%s|%s" % (x.get("day"), x.get("coin")))
+
+    # UTA 升级后 v3 不再返回 STOCK_USER_DEPOSIT_OUT，划入美股只剩一条 TRANSFER_OUT，
+    # 无法和普通内部划转区分，因此在 holdings.json 里用 manual_stock_transfers 手工补录（按日期+币种+数量匹配）。
+    try:
+        hold = json.loads((PATH_HOLD / "holdings.json").read_text(encoding="utf-8"))
+        manual_stock = (hold.get("crypto") or {}).get("manual_stock_transfers") or []
+    except (ValueError, OSError):
+        manual_stock = []
+    for m in manual_stock:
+        qty = float(m.get("qty") or 0)
+        if qty <= 0:
+            continue
+        day = str(m.get("date") or "")[:10]
+        coin = str(m.get("coin") or "").upper()
+        hit = None
+        for t in transfers:
+            if (str(t.get("date") or "")[:10] == day and str(t.get("coin") or "").upper() == coin
+                    and abs(float(t.get("qty") or 0) - qty) < 1e-6):
+                hit = t
+                break
+        if hit:
+            hit["kind"] = "划入美股账户"
+            hit["manual"] = True
+            print("      补录划入美股：%s %s %.4f → 标记为划入美股账户" % (day, coin, qty))
+        else:
+            transfers.append({
+                "date": (str(m.get("date") or "") + " 00:00")[:16], "day": day, "coin": coin,
+                "qty": qty, "value_usdt": round(float(m.get("value_usdt") or qty), 6),
+                "kind": "划入美股账户", "ref": "manual-%s-%s" % (day, coin), "manual": True,
+            })
+            print("      补录划入美股：%s %s %.4f（新增记录）" % (day, coin, qty))
+    # 改过 kind 的条目会与旧键并存，按新键去重一次
+    uniq = {}
+    for t in transfers:
+        uniq[k_tr(t)] = t
+    transfers = list(uniq.values())
 
     # 划入美股：净额 = 划入 − 划出（只算划入会把金额算大）
     dep_stock = sum((t["value_usdt"] or 0) for t in transfers if "划入美股" in str(t.get("kind")))
