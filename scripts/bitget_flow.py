@@ -576,25 +576,25 @@ def main():
         qty = float(m.get("qty") or 0)
         if qty <= 0:
             continue
-        day = str(m.get("date") or "")[:10]
-        coin = str(m.get("coin") or "").upper()
+        mday = str(m.get("date") or "")[:10]
+        mcoin = str(m.get("coin") or "").upper()
         hit = None
         for t in transfers:
-            if (str(t.get("date") or "")[:10] == day and str(t.get("coin") or "").upper() == coin
+            if (str(t.get("date") or "")[:10] == mday and str(t.get("coin") or "").upper() == mcoin
                     and abs(float(t.get("qty") or 0) - qty) < 1e-6):
                 hit = t
                 break
         if hit:
             hit["kind"] = "划入美股账户"
             hit["manual"] = True
-            print("      补录划入美股：%s %s %.4f → 标记为划入美股账户" % (day, coin, qty))
+            print("      补录划入美股：%s %s %.4f → 标记为划入美股账户" % (mday, mcoin, qty))
         else:
             transfers.append({
-                "date": (str(m.get("date") or "") + " 00:00")[:16], "day": day, "coin": coin,
+                "date": (str(m.get("date") or "") + " 00:00")[:16], "day": mday, "coin": mcoin,
                 "qty": qty, "value_usdt": round(float(m.get("value_usdt") or qty), 6),
-                "kind": "划入美股账户", "ref": "manual-%s-%s" % (day, coin), "manual": True,
+                "kind": "划入美股账户", "ref": "manual-%s-%s" % (mday, mcoin), "manual": True,
             })
-            print("      补录划入美股：%s %s %.4f（新增记录）" % (day, coin, qty))
+            print("      补录划入美股：%s %s %.4f（新增记录）" % (mday, mcoin, qty))
     # 改过 kind 的条目会与旧键并存，按新键去重一次
     uniq = {}
     for t in transfers:
