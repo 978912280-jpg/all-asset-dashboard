@@ -33,7 +33,7 @@ import sources  # noqa: E402
 CST = timezone(timedelta(hours=8))
 # 页面版本（同时作为缓存键）：与 holdings.json 的 meta.version 保持一致。
 # 发布规则：每次上线改动 +0.0.1；分位到 10 进 1（1.0.9 → 1.1.0）。
-PAGE_VERSION = "1.6.1"
+PAGE_VERSION = "1.6.2"
 PAGE_DATE = ""  # 留空则使用构建当天日期，避免版本括号里的日期长期不变
 TRADITIONAL_GROUP = "traditional"
 CRYPTO_GROUP = "crypto"
@@ -1263,9 +1263,12 @@ def main():
             coin = str(row["id"]).upper()
             # 链上精选代币沿用底层币（BGSOL 用 SOL）的累计成本
             cost_coin = elite_alias.get(coin, coin)
-            if cost_coin not in cost_map:
+            if cost_coin not in cost_map and coin not in cost_map:
                 continue
-            usdt = float(cost_map[cost_coin] or 0)
+            # 代币本体与底层币的成本都算进来：闪兑 RAY→BGSOL 的成本会记在 BGSOL 名下
+            usdt = float(cost_map.get(coin) or 0)
+            if cost_coin != coin:
+                usdt += float(cost_map.get(cost_coin) or 0)
             # 成交当晚快照份额可能还没跟上：此时成本已累加但市值未增加，会把亏损虚增。
             # 用「校准份额 + 成交净数量 − 当前快照份额」的缺口，按单位成本暂缓对应成本。
             pending_usdt = 0.0
@@ -1295,7 +1298,7 @@ def main():
             row["pnl_pct"] = r2(row["pnl_cny"] / cost_cny * 100, 2) if cost_cny else None
             row["cost_source"] = "净入金校准 + Bitget 成交" + (
                 "（含 %.2f USDT 成交待份额更新）" % pending_usdt if pending_usdt else "") + (
-                "（沿用 %s 累计成本，按 %s 份额折算）" % (cost_coin, coin) if cost_coin != coin else "")
+                "（含底层 %s 累计成本，按 %s 份额折算）" % (cost_coin, coin) if cost_coin != coin else "")
 
         # 账本里完全没有成本记录的币：只可能是奖励/派息/空投，或校准前就持有。
         # 一律按 0 成本记账（盈亏 = 全部市值），并标注来源，避免显示成「未计算」。
