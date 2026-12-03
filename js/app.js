@@ -1385,11 +1385,8 @@
       " · 当日浮动收益 <b class=\"" + cls(totalDayOf(pb)) + "\">" +
       signedMoney(totalDayOf(pb), 2) + "</b>" +
       '</div>' +
-      '<div class="pa-basis">口径：' + (pb.day_basis === "pnl_delta"
-        ? "今日总盈亏 − 昨日快照总盈亏；新买入的币/股同时抬高市值和成本，不计入浮动"
-        : pb.day_basis === "total_delta"
-        ? "今日总资产 − 昨日快照 − 当日净入金（" + signedMoney(pb.today_flow_cny || 0, 2) + "）"
-        : "按行求和（缺少昨日快照/盈亏，暂用旧口径）") + "</div>";
+      '<div class="pa-basis">合约（币本位永续）的已实现盈亏与未实现盈亏均不计入上面的加总：' +
+      "浮盈已并入 BTC 权益，平仓收益以返还的 BTC 份额体现，避免重复计算</div>";
     box.innerHTML = html;
   }
 
