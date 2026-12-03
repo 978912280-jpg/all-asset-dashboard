@@ -33,7 +33,7 @@ import sources  # noqa: E402
 CST = timezone(timedelta(hours=8))
 # 页面版本（同时作为缓存键）：与 holdings.json 的 meta.version 保持一致。
 # 发布规则：每次上线改动 +0.0.1；分位到 10 进 1（1.0.9 → 1.1.0）。
-PAGE_VERSION = "1.7.7"
+PAGE_VERSION = "1.7.8"
 PAGE_DATE = ""  # 留空则使用构建当天日期，避免版本括号里的日期长期不变
 TRADITIONAL_GROUP = "traditional"
 CRYPTO_GROUP = "crypto"
@@ -471,7 +471,7 @@ FUTURES_GROUP = "futures"
 def _prev_futures_pnl_cny():
     """前一交易日快照里的合约未实现盈亏（用于算合约当日浮动）。
 
-    快照自 v1.7.7 起直接存 futures_pnl_cny；老快照用
+    快照自 v1.7.8 起直接存 futures_pnl_cny；老快照用
     total_pnl_cny - traditional_pnl_cny - crypto_pnl_cny 反推。
     """
     try:
@@ -1162,10 +1162,15 @@ def main():
     today = now_cst().strftime("%Y-%m-%d")
     prev_items = {}
     prev_snapshot_date = None
+    prev_total_cny = None
     for sn in reversed(snapshots):
         if sn.get("date") and sn.get("date") < today and sn.get("items"):
             prev_items = {str(x.get("id")): x for x in sn["items"]}
             prev_snapshot_date = sn.get("date")
+            try:
+                prev_total_cny = float(sn.get("total_cny")) if sn.get("total_cny") is not None else None
+            except (TypeError, ValueError):
+                prev_total_cny = None
             break
 
     print("[1/5] 抓取全球资产仪表台价格 …")
@@ -1402,9 +1407,30 @@ def main():
     trad_day = sum(r["day_change_cny"] or 0 for r in trad_rows)
     crypto_day = sum(r["day_change_cny"] or 0 for r in crypto_rows if r["group"] == CRYPTO_GROUP)
     futures_day = (futures or {}).get("day_cny") or 0.0
-    day_change = trad_day + crypto_day + \
-        sum(r["day_change_cny"] or 0 for r in crypto_rows if r["group"] == CASH_GROUP) + \
-        sum(r["day_change_cny"] or 0 for r in cash_rows) + futures_day
+    # 当日外部净入金（链上充值 − 提现），从总资产变动里剔除，剩下的才是当日浮动
+    today_flow_cny = 0.0
+    try:
+        _ev = _read_json(Path(ROOT) / "data" / "crypto_events.json") or {}
+        for x in (_ev.get("flows") or []):
+            if str(x.get("day") or "") != today:
+                continue
+            v = float(x.get("value_usdt") or 0)
+            d = str(x.get("direction") or "")
+            if "入金" in d or "deposit" in d.lower():
+                today_flow_cny += v * rate
+            elif "出金" in d or "withdraw" in d.lower():
+                today_flow_cny -= v * rate
+    except (TypeError, ValueError, OSError):
+        today_flow_cny = 0.0
+    day_basis = "row_sum"
+    if prev_total_cny is not None:
+        # 口径统一：当日浮动 = 今日总资产 − 昨日快照总资产 − 当日净入金
+        day_change = total_cny - prev_total_cny - today_flow_cny
+        day_basis = "total_delta"
+    else:
+        day_change = trad_day + crypto_day + \
+            sum(r["day_change_cny"] or 0 for r in crypto_rows if r["group"] == CASH_GROUP) + \
+            sum(r["day_change_cny"] or 0 for r in cash_rows) + futures_day
     trad_cost = sum(r["cost_cny"] or 0 for r in trad_rows)
     trad_unrealized = sum(r["pnl_cny"] or 0 for r in trad_rows)
     trad_pnl = r2(trad_unrealized + trad_realized_cny, 2)
@@ -1612,6 +1638,9 @@ def main():
         "prev_date": prev_snapshot_date,
         "fx_usdcny": r2(rate, 4),
         "generated_at": now_cst().strftime("%Y-%m-%dT%H:%M:%S+08:00"),
+        "day_total_cny": r2(day_change, 2),
+        "day_basis": day_basis,
+        "today_flow_cny": r2(today_flow_cny, 2),
         "groups": [
             {"key": "traditional", "name": "传统股票 & 基金",
              "pnl_cny": r2(trad_pnl, 2),

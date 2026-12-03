@@ -1406,6 +1406,8 @@
       }, 0);
   }
   function totalDayOf(pb) {
+    // 优先用「今日总资产 − 昨日总资产 − 净入金」的口径，保证与顶部 KPI 一致
+    if (pb && typeof pb.day_total_cny === "number") return pb.day_total_cny;
     return (pb.groups || []).filter(function (g) { return g.key !== "cash"; })
       .reduce(function (a, g) { return a + (g.day_cny || 0); }, 0);
   }
