@@ -693,29 +693,6 @@
         ? '<span class="muted">—</span>'
         : num(i.shares, i.shares_unit ? 8 : (i.shares < 1 ? 6 : 4)) +
           (i.shares_unit ? ' <span class="muted">' + escapeHtml(i.shares_unit) + "</span>" : "");
-      // 加密行：若该币有币本位合约持仓，把保证金/浮亏/权益挂到份额下方（全部视图也能看到）
-      if (i.group === "crypto") {
-        var fitems = (state.data.futures || {}).items || [];
-        var marg = 0, unreal = 0;
-        fitems.forEach(function (fi) {
-          if (String(fi.margin_coin || "").toUpperCase() === String(i.id).toUpperCase()) {
-            marg += Number(fi.margin_native || 0);
-            unreal += Number(fi.unrealized_native || 0);
-          }
-        });
-        if (marg) {
-          sharesTxt += '<div class="sub muted">含合约保证金 ' + num(marg, 8) + " " +
-            escapeHtml(i.shares_unit || "") + ' · 浮亏 ' + (unreal > 0 ? "+" : "") +
-            num(unreal, 8) + "（权益 " + num(marg + unreal, 8) + "）</div>";
-        }
-      }
-      // 合约行：份额是保证金数量，真实权益 = 保证金 + 未实现盈亏
-      if (i.group === "futures" && i.shares !== null && i.shares !== undefined) {
-        var unreal = Number(i.unrealized_native || 0);
-        var equity = Number(i.shares || 0) + unreal;
-        sharesTxt += '<div class="sub muted">权益 ' + num(equity, 8) + " " +
-          escapeHtml(i.shares_unit || "") + "</div>";
-      }
       var costTxt;
       if (i.group === "cash") {
         costTxt = '<span class="muted">—</span>';
