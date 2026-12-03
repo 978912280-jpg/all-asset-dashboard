@@ -744,10 +744,7 @@
         // 币类行：未实现盈亏折算成「币本位数量」，看浮亏相当于多少个币
         if (i.group === "crypto" && i.price) {
           var fxv = ((state.data.meta || {}).fx || {}).usdcny || 6.7;
-          var pnlNative = pv / fxv / i.price;
-          var costNative = (i.cost_cny || 0) / fxv / i.price;
-          var valueNative = Number(i.value_native || 0) || (Number(i.shares || 0) * i.price);
-          var nativePnl = valueNative - costNative;
+          var nativePnl = pv / fxv / i.price;
           if (isFinite(nativePnl) && Math.abs(nativePnl) > 0.00000001) {
             pnlTxt += '<div class="sub ' + cls(nativePnl) + '">' + (nativePnl > 0 ? "+" : "") +
               num(nativePnl, 8) + " " + escapeHtml(i.shares_unit || "") + "</div>";
