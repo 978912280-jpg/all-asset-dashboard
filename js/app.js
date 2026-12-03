@@ -1387,9 +1387,17 @@
     box.innerHTML = html;
   }
 
+  function futuresMerged() {
+    // v1.6.9 起合约浮盈已并入保证金币种（BTC）行，不能再单独加一次
+    return !!((state.data || {}).futures || {}).merged_into;
+  }
   function totalPnlOf(pb) {
     // 底部「未实现盈亏」只累加未实现部分，否则会把已实现算两遍
-    return (pb.groups || []).filter(function (g) { return g.key !== "cash"; })
+    return (pb.groups || []).filter(function (g) {
+      if (g.key === "cash") return false;
+      if (g.key === "futures" && futuresMerged()) return false;
+      return true;
+    })
       .reduce(function (a, g) {
         var re = Number(g.realized_cny || 0);
         var un = (g.unrealized_cny === null || g.unrealized_cny === undefined)

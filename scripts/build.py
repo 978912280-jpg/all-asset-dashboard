@@ -33,7 +33,7 @@ import sources  # noqa: E402
 CST = timezone(timedelta(hours=8))
 # 页面版本（同时作为缓存键）：与 holdings.json 的 meta.version 保持一致。
 # 发布规则：每次上线改动 +0.0.1；分位到 10 进 1（1.0.9 → 1.1.0）。
-PAGE_VERSION = "1.7.6"
+PAGE_VERSION = "1.7.7"
 PAGE_DATE = ""  # 留空则使用构建当天日期，避免版本括号里的日期长期不变
 TRADITIONAL_GROUP = "traditional"
 CRYPTO_GROUP = "crypto"
@@ -325,7 +325,9 @@ def load_realized_pnl():
         p = json.loads(f.read_text(encoding="utf-8"))
     except (ValueError, OSError):
         return {}
-    return {str(k).upper(): float(v) for k, v in (p.get("realized_pnl_usdt") or {}).items()}
+    # 稳定币（USDT / USDC / USDGO）之间的卖出只是现金换现金，收益不计入加密已实现
+    return {str(k).upper(): float(v) for k, v in (p.get("realized_pnl_usdt") or {}).items()
+            if str(k).upper() not in STABLE_COINS}
 
 
 def load_crypto_sell_entries():
@@ -337,7 +339,9 @@ def load_crypto_sell_entries():
         p = json.loads(f.read_text(encoding="utf-8"))
     except (ValueError, OSError):
         return []
-    return list(p.get("sell_entries") or [])
+    # 同理：稳定币卖出明细不进「已实现明细」
+    return [e for e in (p.get("sell_entries") or [])
+            if str(e.get("coin") or "").upper() not in STABLE_COINS]
 
 
 def _read_json(path):
@@ -467,7 +471,7 @@ FUTURES_GROUP = "futures"
 def _prev_futures_pnl_cny():
     """前一交易日快照里的合约未实现盈亏（用于算合约当日浮动）。
 
-    快照自 v1.7.6 起直接存 futures_pnl_cny；老快照用
+    快照自 v1.7.7 起直接存 futures_pnl_cny；老快照用
     total_pnl_cny - traditional_pnl_cny - crypto_pnl_cny 反推。
     """
     try:
@@ -1214,6 +1218,7 @@ def main():
         row["note"] = (row.get("note") or "") + "（含合约浮盈 %+.6f %s）" % (delta, coin)
         fut_merged += delta * px * rate
     if fut_merged:
+        futures["merged_into"] = "crypto"
         print("      合约浮盈并入%s权益：%+.2f CNY" % (
             "/".join(sorted(fut_delta.keys())), fut_merged))
     # PoolX 等官方 API 不暴露的仓位：合并 data/holdings.json 手工登记的份额（零成本，摊薄成本价）
