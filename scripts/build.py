@@ -1451,9 +1451,6 @@ def main():
     # 最稳的口径：当日浮动 = 今日总盈亏 − 昨日快照总盈亏。
     # 盈亏 = 市值 − 成本，新买入（无论用现金还是新入金）两边同时增加，自动抵消，
     # 不会把「刚买进来的资产」算成收益；只反映价格涨跌。
-    pnl_delta = None
-    if prev_total_pnl is not None and total_pnl is not None:
-        pnl_delta = total_pnl - prev_total_pnl
     flow_fresh = True
     try:
         _ev2 = _read_json(Path(ROOT) / "data" / "crypto_events.json") or {}
@@ -1511,6 +1508,9 @@ def main():
     futures_pnl_add = 0.0 if fut_merged else ((futures or {}).get("total_pnl_cny") or 0.0)
     # 币本位合约未实现盈亏以 BTC 计量，平仓会真实增加持仓，必须计入总收益
     total_pnl = r2(trad_pnl + (crypto_pnl_cny or 0) + futures_pnl_add, 2)
+    pnl_delta = None
+    if prev_total_pnl is not None and total_pnl is not None:
+        pnl_delta = total_pnl - prev_total_pnl
     if pnl_delta is not None:
         day_change = pnl_delta
         day_basis = "pnl_delta"
