@@ -724,13 +724,13 @@
           var nativePnl = pv / fxv / i.price;
           if (isFinite(nativePnl) && Math.abs(nativePnl) > 0.00000001) {
             pnlTxt += '<div class="sub ' + cls(nativePnl) + '">' + (nativePnl > 0 ? "+" : "") +
-              num(nativePnl, 8) + " " + escapeHtml(i.shares_unit || "") + "</div>";
+              num(nativePnl, 8) + " " + escapeHtml(i.shares_unit || i.id || "") + "</div>";
           }
         }
         if (i.group === "futures" && i.unrealized_native !== null && i.unrealized_native !== undefined) {
           var un = Number(i.unrealized_native || 0);
           pnlTxt += '<div class="sub ' + cls(un) + '">' + (un > 0 ? "+" : "") +
-            num(un, 8) + " " + escapeHtml(i.shares_unit || "") + "</div>";
+            num(un, 8) + " " + escapeHtml(i.shares_unit || i.id || "") + "</div>";
         }
       }
       var fsub = "";
