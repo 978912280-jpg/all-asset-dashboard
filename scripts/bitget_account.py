@@ -60,8 +60,11 @@ def fetch_v3(key, secret, passphrase, log=print):
         raw["assets"] = {"accountEquity": data.get("accountEquity"),
                          "btcEquity": data.get("btcEquity"), "count": len(assets)}
         for a in assets:
-            # equity = 该币在交易账户里的总权益（含锁仓），比 balance 更完整
-            _bump(coins, a.get("coin"), "spot", _num(a.get("equity")) or _num(a.get("balance")))
+            # equity 有时不含挂单冻结（BTC equity 0.00001439，locked 0.02），
+            # 取 max(equity, balance+locked) 才不会漏掉挂单占用的保证金
+            avail = _num(a.get("equity"))
+            total = _num(a.get("balance")) + _num(a.get("locked"))
+            _bump(coins, a.get("coin"), "spot", max(avail, total))
         ok += 1
         log("      [v3] 交易账户资产：%d 个币种" % len(assets))
     except Exception as e:  # noqa: BLE001
