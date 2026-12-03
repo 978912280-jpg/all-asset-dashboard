@@ -719,7 +719,7 @@
         pnlTxt = '<span class="' + cls(pv) + '"><span class="amt">' + signedMoney(pv) +
           "</span>" + sub + "</span>";
         // 币类行：未实现盈亏折算成「币本位数量」，看浮亏相当于多少个币
-        if (i.group === "crypto" && i.price) {
+        if (i.group === "crypto" && String(i.id).toUpperCase() === "BTC" && i.price) {
           var fxv = ((state.data.meta || {}).fx || {}).usdcny || 6.7;
           var nativePnl = pv / fxv / i.price;
           if (isFinite(nativePnl) && Math.abs(nativePnl) > 0.00000001) {
