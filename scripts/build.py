@@ -33,7 +33,7 @@ import sources  # noqa: E402
 CST = timezone(timedelta(hours=8))
 # 页面版本（同时作为缓存键）：与 holdings.json 的 meta.version 保持一致。
 # 发布规则：每次上线改动 +0.0.1；分位到 10 进 1（1.0.9 → 1.1.0）。
-PAGE_VERSION = "1.7.9"
+PAGE_VERSION = "1.8.0"
 PAGE_DATE = ""  # 留空则使用构建当天日期，避免版本括号里的日期长期不变
 TRADITIONAL_GROUP = "traditional"
 CRYPTO_GROUP = "crypto"
@@ -471,7 +471,7 @@ FUTURES_GROUP = "futures"
 def _prev_futures_pnl_cny():
     """前一交易日快照里的合约未实现盈亏（用于算合约当日浮动）。
 
-    快照自 v1.7.9 起直接存 futures_pnl_cny；老快照用
+    快照自 v1.8.0 起直接存 futures_pnl_cny；老快照用
     total_pnl_cny - traditional_pnl_cny - crypto_pnl_cny 反推。
     """
     try:
@@ -1163,6 +1163,7 @@ def main():
     prev_items = {}
     prev_snapshot_date = None
     prev_total_cny = None
+    prev_groups_cny = {}
     for sn in reversed(snapshots):
         if sn.get("date") and sn.get("date") < today and sn.get("items"):
             prev_items = {str(x.get("id")): x for x in sn["items"]}
@@ -1171,6 +1172,12 @@ def main():
                 prev_total_cny = float(sn.get("total_cny")) if sn.get("total_cny") is not None else None
             except (TypeError, ValueError):
                 prev_total_cny = None
+            for g in (sn.get("groups") or []):
+                try:
+                    prev_groups_cny[str(g.get("key"))] = float(
+                        g.get("cny", g.get("value_cny")))
+                except (TypeError, ValueError):
+                    continue
             break
 
     print("[1/5] 抓取全球资产仪表台价格 …")
@@ -1439,6 +1446,12 @@ def main():
         day_change = trad_day + crypto_day + \
             sum(r["day_change_cny"] or 0 for r in crypto_rows if r["group"] == CASH_GROUP) + \
             sum(r["day_change_cny"] or 0 for r in cash_rows) + futures_day
+    # 分组当日浮动也改成「分组市值差额」，与总口径一致（各组合计 = 当日浮动）
+    if prev_groups_cny:
+        if prev_groups_cny.get("traditional") is not None:
+            trad_day = trad_cny - prev_groups_cny["traditional"]
+        if prev_groups_cny.get("crypto") is not None:
+            crypto_day = crypto_cny - prev_groups_cny["crypto"]
     trad_cost = sum(r["cost_cny"] or 0 for r in trad_rows)
     trad_unrealized = sum(r["pnl_cny"] or 0 for r in trad_rows)
     trad_pnl = r2(trad_unrealized + trad_realized_cny, 2)
@@ -1669,9 +1682,9 @@ def main():
               "pnl_pct": round((futures or {}).get("total_pnl_cny", 0) / (futures or {}).get("total_margin_cny", 1) * 100, 2)
               if (futures or {}).get("total_margin_cny") else None,
               "cost_cny": (futures or {}).get("total_margin_cny"),
-              "day_cny": (futures or {}).get("day_cny"),
+              "day_cny": None if (futures or {}).get("merged_into") else (futures or {}).get("day_cny"),
               "day_pct": None,
-              "note": "成本 = 逐仓保证金；名义价值不重复计入总资产",
+              "note": "成本 = 逐仓保证金；浮盈已并入 BTC 权益，不计入总盈亏/当日浮动加总",
               "items": pnl_rows((futures or {}).get("items", []), "futures")} if futures else None),
             {"key": "crypto", "name": "加密货币",
              "pnl_cny": r2(crypto_pnl_cny, 2) if crypto_pnl_cny is not None else None,
