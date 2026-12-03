@@ -1385,10 +1385,11 @@
       " · 当日浮动收益 <b class=\"" + cls(totalDayOf(pb)) + "\">" +
       signedMoney(totalDayOf(pb), 2) + "</b>" +
       '</div>' +
-      '<div class="pa-basis">口径：' + (pb.day_basis === "total_delta"
-        ? "今日总资产 − 昨日快照 − 当日净入金（" + signedMoney(pb.today_flow_cny || 0, 2) +
-          "）＝ 当日浮动；各分组合计与之一致"
-        : "按行求和（出入金数据非当日，暂不扣净入金）") + "</div>";
+      '<div class="pa-basis">口径：' + (pb.day_basis === "pnl_delta"
+        ? "今日总盈亏 − 昨日快照总盈亏；新买入的币/股同时抬高市值和成本，不计入浮动"
+        : pb.day_basis === "total_delta"
+        ? "今日总资产 − 昨日快照 − 当日净入金（" + signedMoney(pb.today_flow_cny || 0, 2) + "）"
+        : "按行求和（缺少昨日快照/盈亏，暂用旧口径）") + "</div>";
     box.innerHTML = html;
   }
 

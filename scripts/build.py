@@ -33,7 +33,7 @@ import sources  # noqa: E402
 CST = timezone(timedelta(hours=8))
 # 页面版本（同时作为缓存键）：与 holdings.json 的 meta.version 保持一致。
 # 发布规则：每次上线改动 +0.0.1；分位到 10 进 1（1.0.9 → 1.1.0）。
-PAGE_VERSION = "1.8.0"
+PAGE_VERSION = "1.8.1"
 PAGE_DATE = ""  # 留空则使用构建当天日期，避免版本括号里的日期长期不变
 TRADITIONAL_GROUP = "traditional"
 CRYPTO_GROUP = "crypto"
@@ -471,7 +471,7 @@ FUTURES_GROUP = "futures"
 def _prev_futures_pnl_cny():
     """前一交易日快照里的合约未实现盈亏（用于算合约当日浮动）。
 
-    快照自 v1.8.0 起直接存 futures_pnl_cny；老快照用
+    快照自 v1.8.1 起直接存 futures_pnl_cny；老快照用
     total_pnl_cny - traditional_pnl_cny - crypto_pnl_cny 反推。
     """
     try:
@@ -1163,6 +1163,9 @@ def main():
     prev_items = {}
     prev_snapshot_date = None
     prev_total_cny = None
+    prev_total_pnl = None
+    prev_trad_pnl = None
+    prev_crypto_pnl = None
     prev_groups_cny = {}
     for sn in reversed(snapshots):
         if sn.get("date") and sn.get("date") < today and sn.get("items"):
@@ -1172,6 +1175,21 @@ def main():
                 prev_total_cny = float(sn.get("total_cny")) if sn.get("total_cny") is not None else None
             except (TypeError, ValueError):
                 prev_total_cny = None
+            try:
+                prev_total_pnl = float(sn.get("total_pnl_cny")) \
+                    if sn.get("total_pnl_cny") is not None else None
+            except (TypeError, ValueError):
+                prev_total_pnl = None
+            try:
+                prev_trad_pnl = float(sn.get("traditional_pnl_cny")) \
+                    if sn.get("traditional_pnl_cny") is not None else None
+            except (TypeError, ValueError):
+                prev_trad_pnl = None
+            try:
+                prev_crypto_pnl = float(sn.get("crypto_pnl_cny")) \
+                    if sn.get("crypto_pnl_cny") is not None else None
+            except (TypeError, ValueError):
+                prev_crypto_pnl = None
             for g in (sn.get("groups") or []):
                 try:
                     prev_groups_cny[str(g.get("key"))] = float(
@@ -1430,6 +1448,12 @@ def main():
     except (TypeError, ValueError, OSError):
         today_flow_cny = 0.0
     day_basis = "row_sum"
+    # 最稳的口径：当日浮动 = 今日总盈亏 − 昨日快照总盈亏。
+    # 盈亏 = 市值 − 成本，新买入（无论用现金还是新入金）两边同时增加，自动抵消，
+    # 不会把「刚买进来的资产」算成收益；只反映价格涨跌。
+    pnl_delta = None
+    if prev_total_pnl is not None and total_pnl is not None:
+        pnl_delta = total_pnl - prev_total_pnl
     flow_fresh = True
     try:
         _ev2 = _read_json(Path(ROOT) / "data" / "crypto_events.json") or {}
@@ -1438,8 +1462,11 @@ def main():
         flow_fresh = (_upd == today)
     except (OSError, ValueError):
         flow_fresh = False
-    if prev_total_cny is not None and flow_fresh:
-        # 口径统一：当日浮动 = 今日总资产 − 昨日快照总资产 − 当日净入金
+    if pnl_delta is not None:
+        day_change = pnl_delta
+        day_basis = "pnl_delta"
+    elif prev_total_cny is not None and flow_fresh:
+        # 兜底：当日浮动 = 今日总资产 − 昨日快照总资产 − 当日净入金
         day_change = total_cny - prev_total_cny - today_flow_cny
         day_basis = "total_delta"
     else:
@@ -1447,11 +1474,6 @@ def main():
             sum(r["day_change_cny"] or 0 for r in crypto_rows if r["group"] == CASH_GROUP) + \
             sum(r["day_change_cny"] or 0 for r in cash_rows) + futures_day
     # 分组当日浮动也改成「分组市值差额」，与总口径一致（各组合计 = 当日浮动）
-    if prev_groups_cny:
-        if prev_groups_cny.get("traditional") is not None:
-            trad_day = trad_cny - prev_groups_cny["traditional"]
-        if prev_groups_cny.get("crypto") is not None:
-            crypto_day = crypto_cny - prev_groups_cny["crypto"]
     trad_cost = sum(r["cost_cny"] or 0 for r in trad_rows)
     trad_unrealized = sum(r["pnl_cny"] or 0 for r in trad_rows)
     trad_pnl = r2(trad_unrealized + trad_realized_cny, 2)
@@ -1490,6 +1512,11 @@ def main():
     else:
         crypto_cost_cny = (crypto_meta.get("net_deposit_usdt") or 0) * rate
 
+    # 分组当日浮动同样用「盈亏差额」，买入新股/新币不会算成收益
+    if prev_trad_pnl is not None:
+        trad_day = trad_pnl - prev_trad_pnl
+    if prev_crypto_pnl is not None and crypto_pnl_cny is not None:
+        crypto_day = crypto_pnl_cny - prev_crypto_pnl
     # 总盈亏 = 传统净盈亏 + 加密净盈亏（现金按面值不产生盈亏）
     # 合约浮盈已在上面并入保证金币种的持仓行（%s），此处不再重复加总
     futures_pnl_add = 0.0 if fut_merged else ((futures or {}).get("total_pnl_cny") or 0.0)
