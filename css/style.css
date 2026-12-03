@@ -1046,3 +1046,8 @@ body.view-mode .cur-chip { display: inline-flex !important; }
 
 .analysis-list .ana-p { margin: 0 0 10px; line-height: 1.65; }
 .analysis-list .ana-p:last-child { margin-bottom: 0; }
+
+/* 窄屏下分组按钮换行，避免「合约」被挤出可视区 */
+@media (max-width: 640px) {
+  #group-tabs { flex-wrap: wrap; justify-content: center; border-radius: 14px; row-gap: 2px; }
+}

@@ -693,6 +693,13 @@
         ? '<span class="muted">—</span>'
         : num(i.shares, i.shares_unit ? 8 : (i.shares < 1 ? 6 : 4)) +
           (i.shares_unit ? ' <span class="muted">' + escapeHtml(i.shares_unit) + "</span>" : "");
+      // 合约行：份额是保证金数量，真实权益 = 保证金 + 未实现盈亏
+      if (i.group === "futures" && i.shares !== null && i.shares !== undefined) {
+        var unreal = Number(i.unrealized_native || 0);
+        var equity = Number(i.shares || 0) + unreal;
+        sharesTxt += '<div class="sub muted">权益 ' + num(equity, 8) + " " +
+          escapeHtml(i.shares_unit || "") + "</div>";
+      }
       var costTxt;
       if (i.group === "cash") {
         costTxt = '<span class="muted">—</span>';
@@ -718,6 +725,11 @@
           : '<div class="sub ' + cls(i.pnl_pct) + '">' + pct(i.pnl_pct) + "</div>";
         pnlTxt = '<span class="' + cls(pv) + '"><span class="amt">' + signedMoney(pv) +
           "</span>" + sub + "</span>";
+        if (i.group === "futures" && i.unrealized_native !== null && i.unrealized_native !== undefined) {
+          var un = Number(i.unrealized_native || 0);
+          pnlTxt += '<div class="sub ' + cls(un) + '">' + (un > 0 ? "+" : "") +
+            num(un, 8) + " " + escapeHtml(i.shares_unit || "") + "</div>";
+        }
       }
       var fsub = "";
       if (i.group === "futures" && Number(i.realized_native || 0) !== 0) {
