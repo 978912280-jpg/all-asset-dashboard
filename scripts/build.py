@@ -1462,17 +1462,6 @@ def main():
         flow_fresh = (_upd == today)
     except (OSError, ValueError):
         flow_fresh = False
-    if pnl_delta is not None:
-        day_change = pnl_delta
-        day_basis = "pnl_delta"
-    elif prev_total_cny is not None and flow_fresh:
-        # 兜底：当日浮动 = 今日总资产 − 昨日快照总资产 − 当日净入金
-        day_change = total_cny - prev_total_cny - today_flow_cny
-        day_basis = "total_delta"
-    else:
-        day_change = trad_day + crypto_day + \
-            sum(r["day_change_cny"] or 0 for r in crypto_rows if r["group"] == CASH_GROUP) + \
-            sum(r["day_change_cny"] or 0 for r in cash_rows) + futures_day
     # 分组当日浮动也改成「分组市值差额」，与总口径一致（各组合计 = 当日浮动）
     trad_cost = sum(r["cost_cny"] or 0 for r in trad_rows)
     trad_unrealized = sum(r["pnl_cny"] or 0 for r in trad_rows)
@@ -1522,6 +1511,17 @@ def main():
     futures_pnl_add = 0.0 if fut_merged else ((futures or {}).get("total_pnl_cny") or 0.0)
     # 币本位合约未实现盈亏以 BTC 计量，平仓会真实增加持仓，必须计入总收益
     total_pnl = r2(trad_pnl + (crypto_pnl_cny or 0) + futures_pnl_add, 2)
+    if pnl_delta is not None:
+        day_change = pnl_delta
+        day_basis = "pnl_delta"
+    elif prev_total_cny is not None and flow_fresh:
+        # 兜底：当日浮动 = 今日总资产 − 昨日快照总资产 − 当日净入金
+        day_change = total_cny - prev_total_cny - today_flow_cny
+        day_basis = "total_delta"
+    else:
+        day_change = trad_day + crypto_day + \
+            sum(r["day_change_cny"] or 0 for r in crypto_rows if r["group"] == CASH_GROUP) + \
+            sum(r["day_change_cny"] or 0 for r in cash_rows) + futures_day
     # 收益率分母：传统成本 + 加密账户净入金（不含闲置现金，避免被现金稀释）
     total_cost_base = r2(trad_cost + crypto_cost_cny, 2)
     total_pnl_pct = round(total_pnl / total_cost_base * 100, 2) if total_cost_base else None
