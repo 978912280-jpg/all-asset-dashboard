@@ -1377,11 +1377,7 @@
     html += '<div class="pa-total">未实现盈亏 <b class="' + cls(sumPnl) + '">' + signedMoney(sumPnl, 2) +
       "</b> ＋ 已实现盈亏 <b class=\"" + cls(realC) + "\">" + signedMoney(realC, 2) +
       "</b> ＝ 总盈亏 <b class=\"" + cls(grand) + "\">" + signedMoney(grand, 2) +
-      "</b>" + (function () {
-        var fg = (pb.groups || []).filter(function (g) { return g.key === "futures"; })[0];
-        return fg && fg.pnl_cny !== null && fg.pnl_cny !== undefined
-          ? '<span class="pa-dim">（含合约 ' + signedMoney(fg.pnl_cny, 2) + "）</span>" : "";
-      })() +
+      "</b>" +
       " · 当日浮动收益 <b class=\"" + cls(totalDayOf(pb)) + "\">" +
       signedMoney(totalDayOf(pb), 2) + "</b>" +
       '</div>' +
