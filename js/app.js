@@ -741,6 +741,18 @@
           : '<div class="sub ' + cls(i.pnl_pct) + '">' + pct(i.pnl_pct) + "</div>";
         pnlTxt = '<span class="' + cls(pv) + '"><span class="amt">' + signedMoney(pv) +
           "</span>" + sub + "</span>";
+        // 币类行：未实现盈亏折算成「币本位数量」，看浮亏相当于多少个币
+        if (i.group === "crypto" && i.price) {
+          var fxv = ((state.data.meta || {}).fx || {}).usdcny || 6.7;
+          var pnlNative = pv / fxv / i.price;
+          var costNative = (i.cost_cny || 0) / fxv / i.price;
+          var valueNative = Number(i.value_native || 0) || (Number(i.shares || 0) * i.price);
+          var nativePnl = valueNative - costNative;
+          if (isFinite(nativePnl) && Math.abs(nativePnl) > 0.00000001) {
+            pnlTxt += '<div class="sub ' + cls(nativePnl) + '">' + (nativePnl > 0 ? "+" : "") +
+              num(nativePnl, 8) + " " + escapeHtml(i.shares_unit || "") + "</div>";
+          }
+        }
         if (i.group === "futures" && i.unrealized_native !== null && i.unrealized_native !== undefined) {
           var un = Number(i.unrealized_native || 0);
           pnlTxt += '<div class="sub ' + cls(un) + '">' + (un > 0 ? "+" : "") +
