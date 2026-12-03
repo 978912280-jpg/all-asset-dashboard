@@ -33,7 +33,7 @@ import sources  # noqa: E402
 CST = timezone(timedelta(hours=8))
 # 页面版本（同时作为缓存键）：与 holdings.json 的 meta.version 保持一致。
 # 发布规则：每次上线改动 +0.0.1；分位到 10 进 1（1.0.9 → 1.1.0）。
-PAGE_VERSION = "1.6.7"
+PAGE_VERSION = "1.6.8"
 PAGE_DATE = ""  # 留空则使用构建当天日期，避免版本括号里的日期长期不变
 TRADITIONAL_GROUP = "traditional"
 CRYPTO_GROUP = "crypto"
@@ -464,6 +464,34 @@ def load_crypto_from_account(cfg, rate, prev_items=None):
 FUTURES_GROUP = "futures"
 
 
+def _prev_futures_pnl_cny():
+    """前一交易日快照里的合约未实现盈亏（用于算合约当日浮动）。
+
+    快照自 v1.6.8 起直接存 futures_pnl_cny；老快照用
+    total_pnl_cny - traditional_pnl_cny - crypto_pnl_cny 反推。
+    """
+    try:
+        snaps = _read_json(Path(ROOT) / "data" / "snapshots.json") or []
+    except (ValueError, OSError):
+        snaps = []
+    today_s = now_cst().strftime("%Y-%m-%d")
+    for sn in reversed(snaps):
+        if str(sn.get("date") or "") >= today_s:
+            continue
+        if sn.get("futures_pnl_cny") is not None:
+            try:
+                return float(sn["futures_pnl_cny"])
+            except (TypeError, ValueError):
+                pass
+        tot, cp, tp = sn.get("total_pnl_cny"), sn.get("crypto_pnl_cny"), sn.get("traditional_pnl_cny")
+        if tot is not None and cp is not None:
+            try:
+                return float(tot) - float(cp) - float(tp or 0)
+            except (TypeError, ValueError):
+                continue
+    return None
+
+
 def load_futures(rate):
     """读合约持仓，生成与现货同形的行，供「持仓明细 → 合约」分类使用。
 
@@ -475,7 +503,9 @@ def load_futures(rate):
     if not items:
         return None
 
-    # 上一版 dashboard 里的浮盈，用来算当日盈亏（浮盈变动）
+    # 当日浮盈基准：优先用前一交易日快照的合约浮盈（跨日口径一致）
+    prev_total_pnl = _prev_futures_pnl_cny()
+    # 同一天内多次构建时，退回上一版 dashboard 的行级浮盈
     prev_pnl = {}
     try:
         prev = _read_json(Path(ROOT) / "data" / "dashboard.json") or {}
@@ -499,7 +529,7 @@ def load_futures(rate):
         notional_usd = contracts if i.get("category") == "COIN-FUTURES" else contracts * float(i.get("mark_price") or 0)
         notional_cny = notional_usd * rate
         rid = "%s-%s" % (i.get("symbol"), side or "pos")
-        prev = prev_pnl.get(rid)
+        prev = None if prev_total_pnl is not None else prev_pnl.get(rid)
         day_cny = (pnl_cny - prev) if (pnl_cny is not None and prev is not None) else None
         if pnl_cny is not None:
             total_pnl += pnl_cny
@@ -544,7 +574,16 @@ def load_futures(rate):
             "fee_native": round(float(i.get("open_fee_native") or 0) + float(i.get("close_fee_native") or 0), 10),
             "realized_cny": r2((float(i.get("realized_native") or 0)) * px * rate, 2) if px else None,
         })
-    print("      合约持仓：%d 笔，浮盈 %.2f CNY，保证金 %.2f CNY" % (len(rows), total_pnl, total_margin))
+    if prev_total_pnl is not None:
+        total_day = total_pnl - prev_total_pnl
+        # 行级展示：把当日浮盈挂到绝对值最大的那笔持仓上
+        if rows:
+            main = max(rows, key=lambda r: abs(r.get("pnl_cny") or 0))
+            for r in rows:
+                r["day_change_cny"] = r2(total_day, 2) if r is main else 0.0
+    print("      合约持仓：%d 笔，浮盈 %.2f CNY，保证金 %.2f CNY，当日 %s" % (
+        len(rows), total_pnl, total_margin,
+        ("%.2f" % total_day) if prev_total_pnl is not None else "n/a"))
     return {
         "updated_at": f.get("updated_at"),
         "count": len(rows),
@@ -1329,9 +1368,10 @@ def main():
     total_cny = trad_cny + crypto_account_cny + fiat_cash_cny
     trad_day = sum(r["day_change_cny"] or 0 for r in trad_rows)
     crypto_day = sum(r["day_change_cny"] or 0 for r in crypto_rows if r["group"] == CRYPTO_GROUP)
+    futures_day = (futures or {}).get("day_cny") or 0.0
     day_change = trad_day + crypto_day + \
         sum(r["day_change_cny"] or 0 for r in crypto_rows if r["group"] == CASH_GROUP) + \
-        sum(r["day_change_cny"] or 0 for r in cash_rows)
+        sum(r["day_change_cny"] or 0 for r in cash_rows) + futures_day
     trad_cost = sum(r["cost_cny"] or 0 for r in trad_rows)
     trad_unrealized = sum(r["pnl_cny"] or 0 for r in trad_rows)
     trad_pnl = r2(trad_unrealized + trad_realized_cny, 2)
@@ -1407,6 +1447,7 @@ def main():
         "total_pnl_cny": r2(total_pnl, 2) if total_pnl is not None else None,
         "traditional_pnl_cny": r2(trad_pnl, 2),
         "crypto_pnl_cny": r2(crypto_pnl_cny, 2) if crypto_pnl_cny is not None else None,
+        "futures_pnl_cny": (futures or {}).get("total_pnl_cny"),
         "items": [{"id": r["id"], "shares": r.get("shares"), "price": r.get("price")}
                   for r in trad_rows + crypto_rows + cash_rows],
     }
