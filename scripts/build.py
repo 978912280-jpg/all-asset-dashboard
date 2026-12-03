@@ -33,7 +33,7 @@ import sources  # noqa: E402
 CST = timezone(timedelta(hours=8))
 # 页面版本（同时作为缓存键）：与 holdings.json 的 meta.version 保持一致。
 # 发布规则：每次上线改动 +0.0.1；分位到 10 进 1（1.0.9 → 1.1.0）。
-PAGE_VERSION = "1.6.8"
+PAGE_VERSION = "1.6.9"
 PAGE_DATE = ""  # 留空则使用构建当天日期，避免版本括号里的日期长期不变
 TRADITIONAL_GROUP = "traditional"
 CRYPTO_GROUP = "crypto"
@@ -467,7 +467,7 @@ FUTURES_GROUP = "futures"
 def _prev_futures_pnl_cny():
     """前一交易日快照里的合约未实现盈亏（用于算合约当日浮动）。
 
-    快照自 v1.6.8 起直接存 futures_pnl_cny；老快照用
+    快照自 v1.6.9 起直接存 futures_pnl_cny；老快照用
     total_pnl_cny - traditional_pnl_cny - crypto_pnl_cny 反推。
     """
     try:
@@ -1188,6 +1188,34 @@ def main():
     print("[4/5] 抓取加密货币资产仪表台 …")
     crypto_rows, crypto_meta = load_crypto(holdings, rate, prev_items)
     futures = load_futures(rate)
+
+    # 币本位合约：钱包余额 coins.futures 只是保证金，真实权益 = 保证金 + 未实现盈亏。
+    # 不把浮亏扣回来，总资产会比 App 的「总资产」多算（本版本修正）。
+    fut_delta = {}
+    for it in (futures or {}).get("items") or []:
+        coin = str(it.get("margin_coin") or "").upper()
+        pnl_native = float(it.get("unrealized_native") or 0)
+        if coin and pnl_native:
+            fut_delta[coin] = fut_delta.get(coin, 0.0) + pnl_native
+    fut_merged = 0.0
+    for row in crypto_rows:
+        coin = str(row.get("id") or "").upper()
+        delta = fut_delta.get(coin)
+        if not delta:
+            continue
+        shares = float(row.get("shares") or 0) + delta
+        px = float(row.get("price") or 0)
+        row["shares"] = r2(shares, 8)
+        row["value_native"] = r2(shares * px, 2)
+        row["value_cny"] = r2(shares * px * rate, 2)
+        cost = float(row.get("cost_cny") or 0)
+        row["pnl_cny"] = r2(row["value_cny"] - cost, 2)
+        row["cost_price"] = r2(cost / rate / shares, 4) if shares else None
+        row["note"] = (row.get("note") or "") + "（含合约浮盈 %+.6f %s）" % (delta, coin)
+        fut_merged += delta * px * rate
+    if fut_merged:
+        print("      合约浮盈并入%s权益：%+.2f CNY" % (
+            "/".join(sorted(fut_delta.keys())), fut_merged))
     # PoolX 等官方 API 不暴露的仓位：合并 data/holdings.json 手工登记的份额（零成本，摊薄成本价）
     for px in (holdings.get("poolx") or []):
         coin = str(px.get("coin") or "").upper()
@@ -1411,7 +1439,8 @@ def main():
         crypto_cost_cny = (crypto_meta.get("net_deposit_usdt") or 0) * rate
 
     # 总盈亏 = 传统净盈亏 + 加密净盈亏（现金按面值不产生盈亏）
-    futures_pnl_add = (futures or {}).get("total_pnl_cny") or 0.0
+    # 合约浮盈已在上面并入保证金币种的持仓行（%s），此处不再重复加总
+    futures_pnl_add = 0.0 if fut_merged else ((futures or {}).get("total_pnl_cny") or 0.0)
     # 币本位合约未实现盈亏以 BTC 计量，平仓会真实增加持仓，必须计入总收益
     total_pnl = r2(trad_pnl + (crypto_pnl_cny or 0) + futures_pnl_add, 2)
     # 收益率分母：传统成本 + 加密账户净入金（不含闲置现金，避免被现金稀释）
