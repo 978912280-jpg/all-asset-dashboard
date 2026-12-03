@@ -1383,7 +1383,10 @@
           ? '<span class="pa-dim">（含合约 ' + signedMoney(fg.pnl_cny, 2) + "）</span>" : "";
       })() +
       " · 当日浮动收益 <b class=\"" + cls(totalDayOf(pb)) + "\">" +
-      signedMoney(totalDayOf(pb), 2) + "</b></div>";
+      signedMoney(totalDayOf(pb), 2) + "</b>" +
+      '<span class="pa-dim">（' + (pb.day_basis === "total_delta"
+        ? "总资产差额，已扣当日净入金 " + signedMoney(pb.today_flow_cny || 0, 2)
+        : "按行求和") + "）</span></div>";
     box.innerHTML = html;
   }
 

@@ -33,7 +33,7 @@ import sources  # noqa: E402
 CST = timezone(timedelta(hours=8))
 # 页面版本（同时作为缓存键）：与 holdings.json 的 meta.version 保持一致。
 # 发布规则：每次上线改动 +0.0.1；分位到 10 进 1（1.0.9 → 1.1.0）。
-PAGE_VERSION = "1.7.8"
+PAGE_VERSION = "1.7.9"
 PAGE_DATE = ""  # 留空则使用构建当天日期，避免版本括号里的日期长期不变
 TRADITIONAL_GROUP = "traditional"
 CRYPTO_GROUP = "crypto"
@@ -471,7 +471,7 @@ FUTURES_GROUP = "futures"
 def _prev_futures_pnl_cny():
     """前一交易日快照里的合约未实现盈亏（用于算合约当日浮动）。
 
-    快照自 v1.7.8 起直接存 futures_pnl_cny；老快照用
+    快照自 v1.7.9 起直接存 futures_pnl_cny；老快照用
     total_pnl_cny - traditional_pnl_cny - crypto_pnl_cny 反推。
     """
     try:
@@ -1423,7 +1423,15 @@ def main():
     except (TypeError, ValueError, OSError):
         today_flow_cny = 0.0
     day_basis = "row_sum"
-    if prev_total_cny is not None:
+    flow_fresh = True
+    try:
+        _ev2 = _read_json(Path(ROOT) / "data" / "crypto_events.json") or {}
+        _upd = str(_ev2.get("updated_at") or "")[:10]
+        # 出入金数据必须是今天抓的，否则宁可退回按行求和，也不要把充值算成收益
+        flow_fresh = (_upd == today)
+    except (OSError, ValueError):
+        flow_fresh = False
+    if prev_total_cny is not None and flow_fresh:
         # 口径统一：当日浮动 = 今日总资产 − 昨日快照总资产 − 当日净入金
         day_change = total_cny - prev_total_cny - today_flow_cny
         day_basis = "total_delta"
@@ -1640,6 +1648,7 @@ def main():
         "generated_at": now_cst().strftime("%Y-%m-%dT%H:%M:%S+08:00"),
         "day_total_cny": r2(day_change, 2),
         "day_basis": day_basis,
+        "flow_fresh": flow_fresh,
         "today_flow_cny": r2(today_flow_cny, 2),
         "groups": [
             {"key": "traditional", "name": "传统股票 & 基金",
