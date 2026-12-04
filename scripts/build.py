@@ -33,7 +33,7 @@ import sources  # noqa: E402
 CST = timezone(timedelta(hours=8))
 # 页面版本（同时作为缓存键）：与 holdings.json 的 meta.version 保持一致。
 # 发布规则：每次上线改动 +0.0.1；分位到 10 进 1（1.0.9 → 1.1.0）。
-PAGE_VERSION = "1.8.3"
+PAGE_VERSION = "1.8.4"
 PAGE_DATE = ""  # 留空则使用构建当天日期，避免版本括号里的日期长期不变
 TRADITIONAL_GROUP = "traditional"
 CRYPTO_GROUP = "crypto"
@@ -471,7 +471,7 @@ FUTURES_GROUP = "futures"
 def _prev_futures_pnl_cny():
     """前一交易日快照里的合约未实现盈亏（用于算合约当日浮动）。
 
-    快照自 v1.8.3 起直接存 futures_pnl_cny；老快照用
+    快照自 v1.8.4 起直接存 futures_pnl_cny；老快照用
     total_pnl_cny - traditional_pnl_cny - crypto_pnl_cny 反推。
     """
     try:
@@ -1232,21 +1232,6 @@ def main():
         if coin and pnl_native:
             fut_delta[coin] = fut_delta.get(coin, 0.0) + pnl_native
     fut_merged = 0.0
-    for row in crypto_rows:
-        coin = str(row.get("id") or "").upper()
-        delta = fut_delta.get(coin)
-        if not delta:
-            continue
-        shares = float(row.get("shares") or 0) + delta
-        px = float(row.get("price") or 0)
-        row["shares"] = r2(shares, 8)
-        row["value_native"] = r2(shares * px, 2)
-        row["value_cny"] = r2(shares * px * rate, 2)
-        cost = float(row.get("cost_cny") or 0)
-        row["pnl_cny"] = r2(row["value_cny"] - cost, 2)
-        row["cost_price"] = r2(cost / rate / shares, 4) if shares else None
-        row["note"] = (row.get("note") or "") + "（含合约浮盈 %+.6f %s）" % (delta, coin)
-        fut_merged += delta * px * rate
     if fut_merged:
         futures["merged_into"] = "crypto"
         print("      合约浮盈并入%s权益：%+.2f CNY" % (
@@ -1402,19 +1387,35 @@ def main():
                 "（含 %.2f USDT 成交待份额更新）" % pending_usdt if pending_usdt else "") + (
                 "（含底层 %s 累计成本，按 %s 份额折算）" % (cost_coin, coin) if cost_coin != coin else "")
 
-        # 账本里完全没有成本记录的币：只可能是奖励/派息/空投，或校准前就持有。
-        # 一律按 0 成本记账（盈亏 = 全部市值），并标注来源，避免显示成「未计算」。
-        for row in crypto_rows:
-            if row["group"] != CRYPTO_GROUP:
-                continue
-            if row.get("cost_source"):
-                continue
-            row["cost_pending_usdt"] = 0
-            row["cost_cny"] = 0.0
-            row["cost_price"] = 0.0
-            row["pnl_cny"] = r2(row.get("value_cny") or 0, 2)
-            row["pnl_pct"] = None
-            row["cost_source"] = "无成本记录（奖励/派息入账，0 成本）"
+    for row in crypto_rows:
+        coin = str(row.get("id") or "").upper()
+        delta = fut_delta.get(coin)
+        if not delta:
+            continue
+        shares = float(row.get("shares") or 0) + delta
+        px = float(row.get("price") or 0)
+        row["shares"] = r2(shares, 8)
+        row["value_native"] = r2(shares * px, 2)
+        row["value_cny"] = r2(shares * px * rate, 2)
+        cost = float(row.get("cost_cny") or 0)
+        row["pnl_cny"] = r2(row["value_cny"] - cost, 2)
+        row["cost_price"] = r2(cost / rate / shares, 4) if shares else None
+        row["note"] = (row.get("note") or "") + "（含合约浮盈 %+.6f %s）" % (delta, coin)
+        fut_merged += delta * px * rate
+
+    # 账本里完全没有成本记录的币：只可能是奖励/派息/空投，或校准前就持有。
+    # 一律按 0 成本记账（盈亏 = 全部市值），并标注来源，避免显示成「未计算」。
+    for row in crypto_rows:
+        if row["group"] != CRYPTO_GROUP:
+            continue
+        if row.get("cost_source"):
+            continue
+        row["cost_pending_usdt"] = 0
+        row["cost_cny"] = 0.0
+        row["cost_price"] = 0.0
+        row["pnl_cny"] = r2(row.get("value_cny") or 0, 2)
+        row["pnl_pct"] = None
+        row["cost_source"] = "无成本记录（奖励/派息入账，0 成本）"
 
     trad_cny = sum(r["value_cny"] or 0 for r in trad_rows)
     crypto_cny = sum(r["value_cny"] or 0 for r in crypto_rows if r["group"] == CRYPTO_GROUP)
