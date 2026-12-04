@@ -33,7 +33,7 @@ import sources  # noqa: E402
 CST = timezone(timedelta(hours=8))
 # 页面版本（同时作为缓存键）：与 holdings.json 的 meta.version 保持一致。
 # 发布规则：每次上线改动 +0.0.1；分位到 10 进 1（1.0.9 → 1.1.0）。
-PAGE_VERSION = "1.8.7"
+PAGE_VERSION = "1.8.8"
 PAGE_DATE = ""  # 留空则使用构建当天日期，避免版本括号里的日期长期不变
 TRADITIONAL_GROUP = "traditional"
 CRYPTO_GROUP = "crypto"
@@ -273,18 +273,22 @@ def load_rtoken_rows(holdings, rate, prev_items=None):
 def load_cost_total():
     """读取加密币成本总额（USDT）与成交净数量。
 
-    返回 (cost_map, qty_net, calib_shares)。qty_net 是校准日之后 Bitget 成交累计的净数量，
-    用于判断「成交已入账但加密货币快照份额尚未更新」的滞后情形。
+    返回 (cost_map, qty_net, calib_shares, qty_recent, calib_cost)。qty_net 是校准日之后
+    Bitget 成交累计的净数量，用于判断「成交已入账但加密货币快照份额尚未更新」的滞后情形；
+    calib_cost 是校准日的初始成本，用于拆分包装币（BGSOL）与同底层现货（SOL）的成本。
     """
     root = Path(ROOT) / "data"
-    qty_net, calib_shares, qty_recent = {}, {}, {}
+    qty_net, calib_shares, qty_recent, calib_cost = {}, {}, {}, {}
     recent_days = 0
     calib_file = root / "crypto_cost.json"
     if calib_file.exists():
         try:
-            calib_shares = (json.loads(calib_file.read_text(encoding="utf-8")).get("calibration") or {}).get("calib_shares") or {}
+            calibration = json.loads(calib_file.read_text(encoding="utf-8")).get("calibration") or {}
+            calib_shares = calibration.get("calib_shares") or {}
+            calib_cost = calibration.get("cost_total_usdt") or {}
         except (ValueError, OSError):
             calib_shares = {}
+            calib_cost = {}
     ledger = root / "bitget_ledger.json"
     if ledger.exists():
         try:
@@ -299,7 +303,8 @@ def load_cost_total():
                     qty_recent = {str(k).upper(): float(v) for k, v in (p.get("qty_net_recent") or {}).items()}
                     recent_days = int(p.get("recent_days") or 0)
                 return ({str(k).upper(): float(v) for k, v in c.items()}, qty_net,
-                        {str(k).upper(): float(v) for k, v in calib_shares.items()}, qty_recent)
+                        {str(k).upper(): float(v) for k, v in calib_shares.items()}, qty_recent,
+                        {str(k).upper(): float(v) for k, v in calib_cost.items()})
         except (ValueError, OSError) as e:
             print("      [warn] 成本账本读取失败：%s" % e)
     cal = root / "crypto_cost.json"
@@ -310,10 +315,11 @@ def load_cost_total():
             if c:
                 print("      成本账本：使用 %s 校准值" % (p["calibration"].get("date"),))
                 return ({str(k).upper(): float(v) for k, v in c.items()}, qty_net,
-                        {str(k).upper(): float(v) for k, v in calib_shares.items()}, qty_recent)
+                        {str(k).upper(): float(v) for k, v in calib_shares.items()}, qty_recent,
+                        {str(k).upper(): float(v) for k, v in calib_cost.items()})
         except (ValueError, OSError) as e:
             print("      [warn] crypto_cost.json 读取失败：%s" % e)
-    return {}, {}, {}, {}
+    return {}, {}, {}, {}, {}
 
 
 def load_realized_pnl():
@@ -520,7 +526,7 @@ FUTURES_GROUP = "futures"
 def _prev_futures_pnl_cny():
     """前一交易日快照里的合约未实现盈亏（用于算合约当日浮动）。
 
-    快照自 v1.8.7 起直接存 futures_pnl_cny；老快照用
+    快照自 v1.8.8 起直接存 futures_pnl_cny；老快照用
     total_pnl_cny - traditional_pnl_cny - crypto_pnl_cny 反推。
     """
     try:
@@ -1388,10 +1394,18 @@ def main():
         })
 
     # ---- 按成本账本（净入金校准 + Bitget 成交）补齐加密币的成本与逐项盈亏 ----
-    cost_map, qty_net, calib_shares, qty_recent = load_cost_total()
-    # 链上精选代币（BGSOL 等）继承底层币成本
+    cost_map, qty_net, calib_shares, qty_recent, calib_cost = load_cost_total()
+    # 链上精选代币（BGSOL 等）继承底层币成本；赎回兜底配置也要建立映射
+    account_data = _read_json(Path(ROOT) / "data" / "bitget_account.json") or {}
     elite_alias = {str(e.get("productCoin") or "").upper(): str(e.get("baseCoin") or "").upper()
-                   for e in ((_read_json(Path(ROOT) / "data" / "bitget_account.json") or {}).get("elite") or [])}
+                   for e in (account_data.get("elite") or [])}
+    for p in (holdings.get("crypto") or {}).get("pending_redemptions") or []:
+        pc = str(p.get("coin") or "").upper()
+        pb = str(p.get("base_coin") or "").upper()
+        if pc and pb:
+            elite_alias.setdefault(pc, pb)
+    direct_base_coins = {str(r.get("id") or "").upper() for r in crypto_rows
+                         if r.get("group") == CRYPTO_GROUP}
     if cost_map:
         for row in crypto_rows:
             if row["group"] != CRYPTO_GROUP:
@@ -1405,6 +1419,17 @@ def main():
             usdt = float(cost_map.get(coin) or 0)
             if cost_coin != coin:
                 usdt += float(cost_map.get(cost_coin) or 0)
+            # 同一底层币同时存在「链上精选包装币」和「现货底层币」时，
+            # 校准成本归包装币（BGSOL），校准后的新增成交成本归现货 SOL，
+            # 避免同一笔 SOL 成本被两行重复承担、把现货 SOL 成本价抬到上万。
+            if coin in elite_alias:
+                base_coin = elite_alias[coin]
+                if base_coin in direct_base_coins:
+                    usdt = float(cost_map.get(coin) or 0) + float(calib_cost.get(base_coin) or 0)
+            elif coin in elite_alias.values():
+                wrapped_coin = next((w for w, b in elite_alias.items() if b == coin), "")
+                if wrapped_coin and wrapped_coin in direct_base_coins:
+                    usdt = max(0.0, float(cost_map.get(coin) or 0) - float(calib_cost.get(coin) or 0))
             # 成交当晚快照份额可能还没跟上：此时成本已累加但市值未增加，会把亏损虚增。
             # 用「校准份额 + 成交净数量 − 当前快照份额」的缺口，按单位成本暂缓对应成本。
             pending_usdt = 0.0
