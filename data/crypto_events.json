@@ -1,10 +1,22 @@
 {
- "updated_at": "2026-12-04T23:08:23+08:00",
+ "updated_at": "2026-12-04T23:41:38+08:00",
  "window": {
   "start": "2026-09-07",
   "end": "2026-12-04"
  },
  "trades": [
+  {
+   "date": "2026-12-04 23:21",
+   "date_day": "2026-12-04",
+   "coin": "USDGO",
+   "side": "卖出",
+   "qty": 1000.0416,
+   "price": 1.0016,
+   "quote_usdt": 1001.6417,
+   "fee": "USDT 0.0",
+   "symbol": "USDGOUSDT",
+   "ref": "1512766926318465024"
+  },
   {
    "date": "2026-12-04 20:42",
    "date_day": "2026-12-04",
@@ -3927,6 +3939,16 @@
  ],
  "flows": [
   {
+   "date": "2026-12-04 23:25",
+   "day": "2026-12-04",
+   "coin": "USDT",
+   "qty": 1001.641666,
+   "value_usdt": 1001.641666,
+   "direction": "出金",
+   "channel": "AVAXC-Chain",
+   "ref": "1512768085380227072"
+  },
+  {
    "date": "2026-11-26 22:37",
    "day": "2026-11-26",
    "coin": "USDT",
@@ -4098,6 +4120,24 @@
   }
  ],
  "transfers": [
+  {
+   "date": "2026-12-04 23:22",
+   "day": "2026-12-04",
+   "coin": "USDT",
+   "qty": 1001.64166656,
+   "value_usdt": 1001.641667,
+   "kind": "账户间划转",
+   "ref": "1512767230186377216"
+  },
+  {
+   "date": "2026-12-04 23:20",
+   "day": "2026-12-04",
+   "coin": "USDGO",
+   "qty": 1000.04168286,
+   "value_usdt": 1000.041683,
+   "kind": "账户间划转",
+   "ref": "1512766906251890688"
+  },
   {
    "date": "2026-12-04 20:49",
    "day": "2026-12-04",
@@ -5618,15 +5658,15 @@
   "stock_part_usdt": 4157.64,
   "baseline_date": "2026-11-13",
   "deposit_after": 3575.75,
-  "withdraw_after": 3812.04,
-  "computed_usdt": 12902.07,
-  "computed_total_usdt": 17059.71
+  "withdraw_after": 4813.68,
+  "computed_usdt": 11900.42,
+  "computed_total_usdt": 16058.06
  },
  "counts": {
-  "trades": 173,
+  "trades": 174,
   "earn_daily": 263,
-  "earn_raw": 2,
-  "flows": 17,
-  "transfers": 78
+  "earn_raw": 0,
+  "flows": 18,
+  "transfers": 80
  }
 }
