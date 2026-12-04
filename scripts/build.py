@@ -33,7 +33,7 @@ import sources  # noqa: E402
 CST = timezone(timedelta(hours=8))
 # 页面版本（同时作为缓存键）：与 holdings.json 的 meta.version 保持一致。
 # 发布规则：每次上线改动 +0.0.1；分位到 10 进 1（1.0.9 → 1.1.0）。
-PAGE_VERSION = "1.8.6"
+PAGE_VERSION = "1.8.7"
 PAGE_DATE = ""  # 留空则使用构建当天日期，避免版本括号里的日期长期不变
 TRADITIONAL_GROUP = "traditional"
 CRYPTO_GROUP = "crypto"
@@ -367,9 +367,7 @@ def load_crypto_from_account(cfg, rate, prev_items=None):
     返回 (rows, meta)；账户文件缺失或为空时返回 (None, None)，由调用方回退上游。
     """
     acct = _read_json(Path(ROOT) / "data" / "bitget_account.json")
-    coins = (acct or {}).get("coins") or {}
-    if not coins:
-        return None, None
+    coins = dict((acct or {}).get("coins") or {})
     # 接口读不到的持仓（如理财质押、PoolX）可手工登记：manual_coins=[{coin, amount, note}]
     manual = (cfg.get("crypto") or {}).get("manual_coins") or []
     for m in manual:
@@ -387,6 +385,24 @@ def load_crypto_from_account(cfg, rate, prev_items=None):
         d["manual"] = round(float(d.get("manual") or 0) + amt, 10)
         d["total"] = round(sum(float(d.get(k) or 0) for k in ("spot", "earn", "futures")), 10)
         print("      手工登记持仓：%s %.8f（%s）" % (c, amt, m.get("note") or "接口未暴露"))
+    # 标准赎回（如 BGSOL T+3）处理中，接口可能暂时不返回该币；
+    # 赎回完成前按登记原份额继续暂计，避免资产在 T+3 期间凭空消失。
+    pending_map = {}
+    for p in (cfg.get("crypto") or {}).get("pending_redemptions") or []:
+        c = str(p.get("coin") or "").upper()
+        amt = float(p.get("amount") or 0)
+        if not c or amt <= 0:
+            continue
+        pending_map[c] = p
+        have = coins.get(c) or {}
+        if float(have.get("total") or 0) > 0:
+            print("      赎回中标记：%s 接口仍返回 %.8f，沿用接口份额" % (c, float(have.get("total") or 0)))
+            continue
+        d = coins.setdefault(c, {"spot": 0.0, "earn": 0.0, "futures": 0.0})
+        d["earn"] = round(float(d.get("earn") or 0) + amt, 10)
+        d["pending_redemption"] = round(amt, 10)
+        d["total"] = round(sum(float(d.get(k) or 0) for k in ("spot", "earn", "futures")), 10)
+        print("      赎回中暂计持仓：%s %.8f（%s）" % (c, amt, p.get("note") or "标准赎回处理中"))
     include = set((cfg.get("crypto") or {}).get("include_coins") or [])
     exclude = set((cfg.get("crypto") or {}).get("exclude_coins") or [])
     rt_excl = rtoken_coin_set(cfg)
@@ -399,19 +415,43 @@ def load_crypto_from_account(cfg, rate, prev_items=None):
         return None, None
     # 价格：稳定币按 1，其余取 Bitget 实时行情
     live = sources.bitget_prices([c for c in coins if c not in STABLE_COINS])
-    elite_map = {str(e.get("productCoin") or "").upper(): e
+    elite_map = {str(e.get("productCoin") or "").upper(): dict(e)
                  for e in ((acct or {}).get("elite") or [])}
+    for c, p in pending_map.items():
+        if c in elite_map:
+            elite_map[c]["pending_redemption"] = True
+            continue
+        rateb = float(p.get("exchange_rate") or 0)
+        base = str(p.get("base_coin") or "").upper()
+        amt = float(p.get("amount") or 0)
+        elite_map[c] = {
+            "productCoin": c,
+            "baseCoin": base,
+            "holdingAmount": float(p.get("base_amount") or (amt / rateb if rateb else 0.0)),
+            "exchangeAmount": amt,
+            "exchangeRate": rateb,
+            "apr": p.get("apr"),
+            "pending_redemption": True,
+        }
     elite_alias = {k: str(v.get("baseCoin") or "").upper() for k, v in elite_map.items()}
     rows = []
     for coin, v in sorted(coins.items(), key=lambda kv: -float(kv[1].get("total") or 0)):
         amt = float(v.get("total") or 0)
         price = 1.0 if coin in STABLE_COINS else (live.get(coin) or 0)
+        price_fallback = False
         if coin in elite_map:
             # 链上精选代币（BGSOL）无独立行情：底层币价 ÷ 每份兑换的底层数量
             rateb = float(elite_map[coin].get("exchangeRate") or 0)
             base = elite_alias.get(coin) or ""
             if rateb > 0 and live.get(base):
                 price = live[base] / rateb
+        if not price and coin in pending_map:
+            # 赎回处理中且接口未给行情：优先用登记价，其次用上一版快照价
+            price = float(pending_map[coin].get("price_usdt") or 0)
+            if not price:
+                price = float((prev_items.get(coin) or {}).get("price") or 0)
+            if price:
+                price_fallback = True
         if not price:
             # 无实时价时退回上游快照价（若能取到），否则跳过该币
             continue
@@ -421,6 +461,24 @@ def load_crypto_from_account(cfg, rate, prev_items=None):
         day_cny = (prev_amt * (price - pp) * rate) if pp else 0.0
         chg = ((price - pp) / pp * 100) if pp else None
         is_cash = coin in STABLE_COINS
+        if coin in elite_map:
+            apr_txt = ("，APR %s%%" % elite_map[coin].get("apr")) if elite_map[coin].get("apr") else ""
+            note = "Bitget 链上精选 %s %.6f（≈ %.6f %s%s）" % (
+                coin, float(v.get("earn") or 0), float(elite_map[coin].get("holdingAmount") or 0),
+                elite_alias.get(coin) or "", apr_txt)
+        elif is_cash:
+            note = "Bitget 账户"
+        else:
+            note = "Bitget 现货 %.6g + 理财 %.6g" % (
+                float(v.get("spot") or 0), float(v.get("earn") or 0) - float(v.get("manual") or 0))
+            if float(v.get("futures") or 0) > 0:
+                note += " + 合约保证金 %.6g" % float(v.get("futures") or 0)
+            if float(v.get("manual") or 0) > 0:
+                note += " + 质押赚币 %.6g（手工登记）" % float(v.get("manual") or 0)
+        if coin in pending_map:
+            note += "（标准赎回处理中，按原份额暂计）"
+        price_source = ("赎回中暂计价（登记/上次快照）" if price_fallback
+                        else "Bitget 实时价" if not is_cash else "面值")
         rows.append({
             "id": coin,
             "name": coin,
@@ -434,19 +492,10 @@ def load_crypto_from_account(cfg, rate, prev_items=None):
             "value_cny": r2(value_cny, 2),
             "day_change_cny": r2(day_cny, 2),
             "day_basis": "prev_snapshot" if pp else "live",
-            "price_source": "Bitget 实时价" if not is_cash else "面值",
+            "price_source": price_source,
             "price_ts": (acct or {}).get("updated_at"),
             "pending": False,
-            "note": ("Bitget 链上精选 %s %.6f（≈ %.6f %s，APR %s%%）" % (
-                coin, float(v.get("earn") or 0), float(elite_map[coin].get("holdingAmount") or 0),
-                elite_alias.get(coin) or "", elite_map[coin].get("apr"))
-                if coin in elite_map else "Bitget 现货 %.6g + 理财 %.6g" % (
-                float(v.get("spot") or 0), float(v.get("earn") or 0) - float(v.get("manual") or 0))
-                + (" + 合约保证金 %.6g" % float(v.get("futures") or 0)
-                   if float(v.get("futures") or 0) > 0 else "")
-                + (" + 质押赚币 %.6g（手工登记）" % float(v.get("manual") or 0)
-                   if float(v.get("manual") or 0) > 0 else "")
-                ) if not is_cash else "Bitget 账户",
+            "note": note,
         })
     if not rows:
         return None, None
@@ -471,7 +520,7 @@ FUTURES_GROUP = "futures"
 def _prev_futures_pnl_cny():
     """前一交易日快照里的合约未实现盈亏（用于算合约当日浮动）。
 
-    快照自 v1.8.6 起直接存 futures_pnl_cny；老快照用
+    快照自 v1.8.7 起直接存 futures_pnl_cny；老快照用
     total_pnl_cny - traditional_pnl_cny - crypto_pnl_cny 反推。
     """
     try:
