@@ -33,7 +33,7 @@ import sources  # noqa: E402
 CST = timezone(timedelta(hours=8))
 # 页面版本（同时作为缓存键）：与 holdings.json 的 meta.version 保持一致。
 # 发布规则：每次上线改动 +0.0.1；分位到 10 进 1（1.0.9 → 1.1.0）。
-PAGE_VERSION = "1.8.4"
+PAGE_VERSION = "1.8.5"
 PAGE_DATE = ""  # 留空则使用构建当天日期，避免版本括号里的日期长期不变
 TRADITIONAL_GROUP = "traditional"
 CRYPTO_GROUP = "crypto"
@@ -471,7 +471,7 @@ FUTURES_GROUP = "futures"
 def _prev_futures_pnl_cny():
     """前一交易日快照里的合约未实现盈亏（用于算合约当日浮动）。
 
-    快照自 v1.8.4 起直接存 futures_pnl_cny；老快照用
+    快照自 v1.8.5 起直接存 futures_pnl_cny；老快照用
     total_pnl_cny - traditional_pnl_cny - crypto_pnl_cny 反推。
     """
     try:
@@ -1399,7 +1399,8 @@ def main():
         row["value_cny"] = r2(shares * px * rate, 2)
         cost = float(row.get("cost_cny") or 0)
         row["pnl_cny"] = r2(row["value_cny"] - cost, 2)
-        row["cost_price"] = r2(cost / rate / shares, 4) if shares else None
+        # 成本价必须按「原始持仓份额」算；合约浮亏只是权益调整，不能拿来当分母，
+        # 否则成本价会被抬高（0.12088 原始份额 vs 0.11545 调整后份额）。
         row["note"] = (row.get("note") or "") + "（含合约浮盈 %+.6f %s）" % (delta, coin)
         fut_merged += delta * px * rate
 
