@@ -12,6 +12,7 @@
     trendRange: "day",
     groupColors: { traditional: "#1d4ed8", crypto: "#b45309", cash: "#0f766e", futures: "#7c3aed" },
     currency: "CNY",
+    flowCoin: "",
   };
 
   function $(id) { return document.getElementById(id); }
@@ -995,6 +996,13 @@
         renderFlow();
       });
     }
+    var flowCoin = $("flow-coin");
+    if (flowCoin) {
+      flowCoin.addEventListener("change", function () {
+        state.flowCoin = flowCoin.value || "";
+        renderFlow();
+      });
+    }
   }
 
   // ---------- 资金流水 ----------
@@ -1047,13 +1055,42 @@
       var d = x.date_day || x.day || x.date || "";
       return !mKey || String(d).slice(0, 7) === mKey;
     }
+    var monthTrades = (evAll.trades || []).filter(inMonth);
+    var monthEarn = (evAll.earn_daily || []).filter(inMonth);
+    var monthFlows = (evAll.flows || []).filter(inMonth);
+    var monthTransfers = (evAll.transfers || []).filter(inMonth);
+
+    var coinSet = {};
+    [monthTrades, monthEarn, monthFlows, monthTransfers].forEach(function (list) {
+      list.forEach(function (x) {
+        var c = String(x.coin || "").toUpperCase();
+        if (c) coinSet[c] = 1;
+      });
+    });
+    var coinOptions = Object.keys(coinSet).sort(function (a, b) { return a.localeCompare(b); });
+    if (state.flowCoin && coinOptions.indexOf(state.flowCoin) < 0) state.flowCoin = "";
+    function coinMatch(x) {
+      var c = String(x.coin || "").toUpperCase();
+      return !state.flowCoin || c === state.flowCoin;
+    }
     ev = {
-      trades: (evAll.trades || []).filter(inMonth),
-      earn_daily: (evAll.earn_daily || []).filter(inMonth),
-      flows: (evAll.flows || []).filter(inMonth),
-      transfers: (evAll.transfers || []).filter(inMonth),
+      trades: monthTrades.filter(coinMatch),
+      earn_daily: monthEarn.filter(coinMatch),
+      flows: monthFlows.filter(coinMatch),
+      transfers: monthTransfers.filter(coinMatch),
       net_deposit: evAll.net_deposit,
     };
+    var coinSel = $("flow-coin");
+    if (coinSel) {
+      var desiredOptions = [""] .concat(coinOptions).join("|");
+      var currentOptions = Array.prototype.map.call(coinSel.options, function (o) { return o.value; }).join("|");
+      if (currentOptions !== desiredOptions) {
+        coinSel.innerHTML = '<option value="">全部币种</option>' + coinOptions.map(function (c) {
+          return '<option value="' + escapeHtml(c) + '">' + escapeHtml(c) + "</option>";
+        }).join("");
+      }
+      coinSel.value = state.flowCoin || "";
+    }
     if ($("flow-month")) {
       $("flow-month").textContent = mKey || "—";
       var prevBtn = document.querySelector('[data-mstep="-1"]');
@@ -1140,7 +1177,9 @@
         .reduce(function (a, f) { return a + (f.value_usdt || 0); }, 0);
       var mOut = (ev.flows || []).filter(function (f) { return f.direction === "出金"; })
         .reduce(function (a, f) { return a + (f.value_usdt || 0); }, 0);
-      var netTotal = nd.computed_total_usdt != null ? nd.computed_total_usdt : nd.computed_usdt;
+      var netTotal = state.flowCoin
+        ? mIn - mOut
+        : (nd.computed_total_usdt != null ? nd.computed_total_usdt : nd.computed_usdt);
       footCells = narrow
         ? [{ t: "当月入 " + flowMoney(mIn) + " / 出 " + flowMoney(mOut), c: "", s: 2 },
            { t: "净入金 " + flowMoney(netTotal), c: "num total-gold", s: 2 }]
@@ -1198,7 +1237,10 @@
     var footHtml = "<tr>" + footCells.map(td).join("") + "</tr>";
     if (tab === "flows") {
       var ndx = ev.net_deposit || {};
-      if (ndx.computed_total_usdt != null) {
+      if (state.flowCoin) {
+        footHtml += '<tr><td colspan="' + cols.length + '" class="num muted foot-split">' +
+          "已按 " + escapeHtml(state.flowCoin) + " 筛选；净入金 = 当前筛选记录入金 − 出金。</td></tr>";
+      } else if (ndx.computed_total_usdt != null) {
         footHtml += '<tr><td colspan="' + cols.length + '" class="num muted foot-split">' +
           "净入金含已划入美股账户部分；加密账户口径 " + flowMoney(ndx.computed_usdt) +
           "（收益率按此计算），划入美股净额 " + flowMoney(ndx.stock_part_usdt) + "</td></tr>";
@@ -1216,8 +1258,8 @@
     if ($("flow-hint")) {
       var ndh = ev.net_deposit || {};
       var stockNet = ndh.stock_part_usdt;
-      $("flow-hint").hidden = !(tab === "stock" || tab === "transfers");
-      $("flow-hint").textContent = (tab === "stock" || tab === "transfers") && stockNet != null
+      $("flow-hint").hidden = !(tab === "stock" || tab === "transfers") || !!state.flowCoin;
+      $("flow-hint").textContent = (tab === "stock" || tab === "transfers") && !state.flowCoin && stockNet != null
         ? "当前净划入美股账户 " + flowMoney(stockNet) + "（$" + num(stockNet, 2) + "，划入 − 划出，属内部划转）"
         : "";
     }
@@ -1229,6 +1271,7 @@
     var cryptoRealized = Number(s.crypto_realized_cny || 0);
     var tradRealized = Number(s.traditional_realized_cny || 0);
     var cRows = d.crypto || [];
+    var fRows = d.futures || [];
     var tRows = d.traditional || [];
 
     var kpis = [
@@ -1258,6 +1301,31 @@
               '<td class="num ' + cls(r.pnl_cny) + '">' + signedMoney(r.pnl_cny, 2) + "</td></tr>";
           }).join("")
         : '<tr><td colspan="6" class="pa-empty">校准日以来还没有卖出记录</td></tr>';
+    }
+
+    var fSummary = $("ra-futures-summary");
+    var fTotal = fRows.reduce(function (a, r) { return a + Number(r.pnl_cny || 0); }, 0);
+    if (fSummary) {
+      fSummary.textContent = fRows.length
+        ? "合计 " + signedMoney(fTotal, 2) + "（仅归档，不计入总盈亏）"
+        : "暂无平仓记录";
+    }
+    var fb = $("ra-futures-body");
+    if (fb) {
+      fb.innerHTML = fRows.length
+        ? fRows.map(function (r) {
+            var fCoin = escapeHtml(r.coin || "BTC");
+            var fNote = r.note ? ' title="' + escapeHtml(r.note) + '"' : "";
+            var fStatus = '<span class="tag-sm">' + escapeHtml(r.status || "已平仓") + "</span>";
+            return "<tr" + fNote + '><td class="col-name">' + escapeHtml(r.date || "—") + "</td>" +
+              "<td>" + escapeHtml(r.symbol || "—") + "</td>" +
+              "<td>" + fStatus + "</td>" +
+              '<td class="num">' + qtyText(r.margin) + " " + fCoin + "</td>" +
+              '<td class="num ' + cls(r.pnl_cny) + '">' + qtyText(r.pnl_native) + " " + fCoin + "</td>" +
+              '<td class="num ' + cls(r.pnl_cny) + '">' + signedMoney(r.pnl_cny, 2) + "</td>" +
+              '<td class="muted">' + escapeHtml(r.note || "—") + "</td></tr>";
+          }).join("")
+        : '<tr><td colspan="7" class="pa-empty">暂无合约平仓记录；开仓与持仓浮盈在「持仓明细 → 合约」中展示。</td></tr>';
     }
 
     var tb = $("ra-trad-body");

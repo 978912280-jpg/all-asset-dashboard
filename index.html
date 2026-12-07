@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-page-version="1.9.1">
+<html lang="zh-CN" data-page-version="1.9.2">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -38,10 +38,10 @@
     window.__applyTheme = apply;
   })();
   </script>
-  <link rel="stylesheet" href="css/style.css?v=1.9.1">
+  <link rel="stylesheet" href="css/style.css?v=1.9.2">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%231f2329'/%3E%3Cpath d='M5 17 L10 11 L13 14 L18 7' stroke='%23fff' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <script src="https://fastly.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js" defer></script>
-  <script src="js/app.js?v=1.9.1" defer></script>
+  <script src="js/app.js?v=1.9.2" defer></script>
 </head>
 <body class="locked">
   <div class="pin-lock" id="pin-lock" hidden>
@@ -238,6 +238,12 @@
                     <span id="flow-month">—</span>
                     <button type="button" data-mstep="1" aria-label="下个月">›</button>
                   </div>
+                  <label class="flow-filter" for="flow-coin">
+                    <span>币种</span>
+                    <select id="flow-coin" class="flow-coin-select" aria-label="按币种筛选流水">
+                      <option value="">全部币种</option>
+                    </select>
+                  </label>
                 </div>
                 <div class="table-scroll">
                   <table class="main-table flow-table" id="flow-table">
@@ -266,7 +272,7 @@
     <section class="card realized-card">
                 <div class="card-head">
                   <h2>已实现盈亏</h2>
-                  <p class="card-desc">总盈亏 = 未实现盈亏 + 已实现盈亏。以下按加密与传统分两块，累积列出每笔卖出的份额、卖出价、成本价与已实现金额，不再按 90 天截断。</p>
+                  <p class="card-desc">总盈亏 = 未实现盈亏 + 已实现盈亏。以下按加密、合约与传统分块；合约平仓仅归档展示，不重复计入总盈亏。</p>
                 </div>
                 <div class="realized-kpis" id="realized-kpis"></div>
 
@@ -286,6 +292,25 @@
                     <tbody id="ra-crypto-body"></tbody>
                   </table>
                 </div>
+
+                <h3 class="ra-title">合约已实现盈亏 <span class="ra-sub" id="ra-futures-summary">暂无平仓记录</span></h3>
+                <div class="table-scroll">
+                  <table class="main-table realized-table">
+                    <thead>
+                      <tr>
+                        <th class="col-name">时间</th>
+                        <th>合约</th>
+                        <th>状态</th>
+                        <th class="num">保证金</th>
+                        <th class="num">合约盈亏</th>
+                        <th class="num">折合 CNY</th>
+                        <th>说明</th>
+                      </tr>
+                    </thead>
+                    <tbody id="ra-futures-body"></tbody>
+                  </table>
+                </div>
+                <p class="table-hint">合约平仓记录仅作归档展示，不计入加密已实现盈亏或总盈亏；合约浮盈已并入 BTC 行，平仓返还 BTC 后通过份额与成本价体现。</p>
 
                 <h3 class="ra-title">传统股票 &amp; 基金</h3>
                 <div class="table-scroll">

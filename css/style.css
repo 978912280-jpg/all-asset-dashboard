@@ -678,6 +678,19 @@ html[data-theme="dark"] .pin-pad .pin-fn { color: #6b7688; background: transpare
 .flow-table th, .flow-table td { white-space: nowrap; }
 .flow-table td.col-name { font-weight: 500; }
 .flow-table .pos, .flow-table .neg { font-variant-numeric: tabular-nums; }
+.flow-filter {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12.5px; color: var(--muted); white-space: nowrap;
+}
+.flow-coin-select {
+  border: 1px solid var(--line); background: var(--card); color: var(--text);
+  border-radius: 999px; padding: 5px 28px 5px 10px; font-size: 12.5px; max-width: 150px;
+}
+.ra-sub { margin-left: 8px; font-size: 12px; font-weight: 500; color: var(--muted); }
+@media (max-width: 560px) {
+  .flow-filter { width: 100%; justify-content: space-between; }
+  .flow-coin-select { flex: 1; max-width: none; font-size: 16px; }
+}
 
 .realized-kpis {
   display: grid;

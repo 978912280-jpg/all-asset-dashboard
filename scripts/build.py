@@ -33,7 +33,7 @@ import sources  # noqa: E402
 CST = timezone(timedelta(hours=8))
 # 页面版本（同时作为缓存键）：与 holdings.json 的 meta.version 保持一致。
 # 发布规则：每次上线改动 +0.0.1；分位到 10 进 1（1.0.9 → 1.1.0）。
-PAGE_VERSION = "1.9.1"
+PAGE_VERSION = "1.9.2"
 PAGE_DATE = ""  # 留空则使用构建当天日期，避免版本括号里的日期长期不变
 TRADITIONAL_GROUP = "traditional"
 CRYPTO_GROUP = "crypto"
@@ -1745,23 +1745,31 @@ def main():
             "pnl_usdt": e.get("pnl_usdt"), "pnl_cny": pnl_cny,
             "proceeds_usdt": e.get("proceeds"),
         })
+    futures_detail = []
     for c in (contract_closes if cost_map else []):
+        coin = str(c.get("coin") or "BTC").upper()
         try:
             pnl_usdt = r2(float(c.get("pnl_native") or 0) * btc_price_now, 4)
         except (TypeError, ValueError):
             pnl_usdt = 0.0
-        crypto_detail.append({
-            "date": c.get("date") or "", "coin": c.get("coin") or "BTC",
-            "shares": c.get("margin"), "price": r2(btc_price_now, 2),
-            "cost_price": None, "pnl_usdt": pnl_usdt,
+        pnl_native = float(c.get("pnl_native") or 0)
+        margin_native = float(c.get("margin") or 0)
+        futures_detail.append({
+            "date": c.get("date") or "",
+            "symbol": c.get("symbol") or "合约",
+            "coin": coin,
+            "side": c.get("side") or "",
+            "status": "已平仓",
+            "margin": r2(margin_native, 8),
+            "pnl_native": r2(pnl_native, 10),
+            "pnl_usdt": pnl_usdt,
             "pnl_cny": r2(pnl_usdt * rate, 2),
-            "proceeds_usdt": None,
-            "note": "合约平仓 %s：保证金 %.6g %s 已转回现货，盈亏 %.6g %s" % (
-                c.get("symbol") or "", float(c.get("margin") or 0), c.get("coin") or "BTC",
-                float(c.get("pnl_native") or 0), c.get("coin") or "BTC"),
+            "ref": c.get("ref"),
+            "note": "合约平仓：保证金 %.6g %s 已转回现货，盈亏 %+.8g %s；仅归档展示，不计入加密已实现" % (
+                margin_native, coin, pnl_native, coin),
         })
-    if contract_closes:
-        print("      盈亏明细：记录 %d 笔合约平仓" % len(contract_closes))
+    if futures_detail:
+        print("      合约已实现明细：记录 %d 笔平仓" % len(futures_detail))
 
     trad_detail = [{"date": x.get("date") or "", "id": x.get("id") or "",
                     "currency": x.get("currency"), "shares": x.get("shares"),
@@ -1926,7 +1934,7 @@ def main():
         "crypto_meta": crypto_meta,
         "events": events,
         "pnl_breakdown": pnl_breakdown,
-        "realized_detail": {"crypto": crypto_detail, "traditional": trad_detail},
+        "realized_detail": {"crypto": crypto_detail, "futures": futures_detail, "traditional": trad_detail},
         "history": hist[-400:],
     }
     # ---------- 当日资产分析（自动摘要） ----------
