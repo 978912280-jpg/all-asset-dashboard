@@ -33,7 +33,7 @@ import sources  # noqa: E402
 CST = timezone(timedelta(hours=8))
 # 页面版本（同时作为缓存键）：与 holdings.json 的 meta.version 保持一致。
 # 发布规则：每次上线改动 +0.0.1；分位到 10 进 1（1.0.9 → 1.1.0）。
-PAGE_VERSION = "1.8.9"
+PAGE_VERSION = "1.9.0"
 PAGE_DATE = ""  # 留空则使用构建当天日期，避免版本括号里的日期长期不变
 TRADITIONAL_GROUP = "traditional"
 CRYPTO_GROUP = "crypto"
@@ -382,15 +382,25 @@ def load_crypto_from_account(cfg, rate, prev_items=None):
         if not c or amt <= 0:
             continue
         have = coins.get(c) or {}
-        if float(have.get("earn") or 0) > 0 or float(have.get("spot") or 0) > 0:
+        api_total = float(have.get("total") or 0)
+        merge = bool(m.get("merge"))
+        skip_if_api_ge = float(m.get("skip_if_api_ge") or 0)
+        if merge and skip_if_api_ge > 0 and api_total >= skip_if_api_ge:
+            # 赎回到账后接口可能已有 SOL；达到阈值即认为手工兜底不再需要，避免重复计算
+            print("      手工合并登记跳过：%s 接口已返回 %.8f（阈值 %.8f），改用接口数据" % (
+                c, api_total, skip_if_api_ge))
+            continue
+        if not merge and (float(have.get("earn") or 0) > 0 or float(have.get("spot") or 0) > 0):
             # 接口已经能读到该币（如链上精选 BGSOL 已按底层 SOL 返回），手工登记只作兜底，跳过避免重复
             print("      手工登记跳过：%s 接口已返回 %.8f，改用接口数据" % (c, float(have.get("earn") or 0)))
             continue
         d = coins.setdefault(c, {"spot": 0.0, "earn": 0.0, "futures": 0.0})
         d["earn"] = round(float(d.get("earn") or 0) + amt, 10)
         d["manual"] = round(float(d.get("manual") or 0) + amt, 10)
+        d["manual_note"] = str(m.get("note") or "")
         d["total"] = round(sum(float(d.get(k) or 0) for k in ("spot", "earn", "futures")), 10)
-        print("      手工登记持仓：%s %.8f（%s）" % (c, amt, m.get("note") or "接口未暴露"))
+        print("      手工%s持仓：%s %.8f（%s）" % (
+            "合并" if merge else "登记", c, amt, m.get("note") or "接口未暴露"))
     # 标准赎回（如 BGSOL T+3）处理中，接口可能暂时不返回该币；
     # 赎回完成前按登记原份额继续暂计，避免资产在 T+3 期间凭空消失。
     pending_map = {}
@@ -480,7 +490,8 @@ def load_crypto_from_account(cfg, rate, prev_items=None):
             if float(v.get("futures") or 0) > 0:
                 note += " + 合约保证金 %.6g" % float(v.get("futures") or 0)
             if float(v.get("manual") or 0) > 0:
-                note += " + 质押赚币 %.6g（手工登记）" % float(v.get("manual") or 0)
+                note += " + 手工补登 %.6g（%s）" % (
+                    float(v.get("manual") or 0), v.get("manual_note") or "接口未暴露")
         if coin in pending_map:
             note += "（标准赎回处理中，按原份额暂计）"
         price_source = ("赎回中暂计价（登记/上次快照）" if price_fallback

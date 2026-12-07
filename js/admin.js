@@ -296,9 +296,23 @@
     return tradCost(r && r.id) || Number(r && r.cost_price) || 0;
   }
 
+  function parseDecimal(v) {
+    if (v === null || v === undefined || v === "") return NaN;
+    var s = String(v).trim().replace(/,/g, ".");
+    if (!s) return NaN;
+    s = s.replace(/[^\d.-]/g, "");
+    var negative = s.charAt(0) === "-";
+    s = s.replace(/-/g, "");
+    var parts = s.split(".");
+    if (parts.length > 2) s = parts[0] + "." + parts.slice(1).join("");
+    if (negative) s = "-" + s;
+    return Number(s);
+  }
+
   function ledgerRowPnl(r) {
-    var amt = Number(r.amount) || (Number(r.shares) || 0) * (Number(r.price) || 0);
-    return amt - (Number(r.shares) || 0) * ledgerCost(r);
+    var amt = parseDecimal(r.amount);
+    if (!isFinite(amt)) amt = (parseDecimal(r.shares) || 0) * (parseDecimal(r.price) || 0);
+    return amt - (parseDecimal(r.shares) || 0) * ledgerCost(r);
   }
 
   function tradCost(id) {
@@ -341,13 +355,13 @@
     return '<div class="ledger-row">' +
       '<label>时间<input type="date" data-lidx="' + idx + '" data-lfield="date" value="' + esc(r.date || "") + '"></label>' +
       '<label>标的<select data-lidx="' + idx + '" data-lfield="id">' + tradOptions(r.id) + "</select></label>" +
-      '<label>卖出份额<input type="number" step="0.000001" min="0" inputmode="decimal" data-lidx="' + idx + '" data-lfield="shares" value="' +
+      '<label>卖出份额<input type="text" inputmode="decimal" pattern="[0-9]*[.,]?[0-9]*" autocomplete="off" data-lidx="' + idx + '" data-lfield="shares" value="' +
       (r.shares === "" || r.shares === undefined ? "" : r.shares) + '"></label>' +
-      '<label>成交价<input type="number" step="0.0001" min="0" inputmode="decimal" data-lidx="' + idx + '" data-lfield="price" value="' +
+      '<label>成交价<input type="text" inputmode="decimal" pattern="[0-9]*[.,]?[0-9]*" autocomplete="off" data-lidx="' + idx + '" data-lfield="price" value="' +
       (r.price === "" || r.price === undefined ? "" : r.price) + '"></label>' +
-      '<label>卖出金额<input type="number" step="0.01" min="0" inputmode="decimal" data-lidx="' + idx + '" data-lfield="amount" value="' +
+      '<label>卖出金额<input type="text" inputmode="decimal" pattern="[0-9]*[.,]?[0-9]*" autocomplete="off" data-lidx="' + idx + '" data-lfield="amount" value="' +
       (Number(r.amount) ? Number(r.amount) : "") + '" placeholder="' + (calc ? num(calc, 2) : "按份额×价自动") + '"></label>' +
-      '<label>成本价<input type="number" step="0.0001" min="0" inputmode="decimal" data-lidx="' + idx + '" data-lfield="cost_price" value="' +
+      '<label>成本价<input type="text" inputmode="decimal" pattern="[0-9]*[.,]?[0-9]*" autocomplete="off" data-lidx="' + idx + '" data-lfield="cost_price" value="' +
       (Number(r.cost_price) || cp ? (Number(r.cost_price) || cp) : "") + '" placeholder="默认取持仓成本">' + "</label>" +
       '<label>备注<input type="text" data-lidx="' + idx + '" data-lfield="note" value="' + esc(r.note || "") + '" placeholder="选填"></label>' +
       '<div class="ldg-foot">' +
@@ -444,6 +458,15 @@
       if (!field || isNaN(idx)) return;
       var row = ledgerRows()[idx];
       if (!row) return;
+      var numericFields = { shares: 1, price: 1, amount: 1, cost_price: 1 };
+      if (numericFields[field]) {
+        var cleaned = String(el.value).replace(/,/g, ".").replace(/[^\d.]/g, "");
+        var dotAt = cleaned.indexOf(".");
+        if (dotAt >= 0) {
+          cleaned = cleaned.slice(0, dotAt + 1) + cleaned.slice(dotAt + 1).replace(/\./g, "");
+        }
+        if (cleaned !== el.value) el.value = cleaned;
+      }
       // 数字字段保留用户输入的原始文本（含小数点、"1." 这种半成品），
       // 否则 Number("1.")=1 再回填会把小数点吃掉，导致小数根本输不进去。
       row[field] = el.value;
@@ -458,12 +481,13 @@
       var el = e.target;
       if (el.tagName === "SELECT") { markDirty(); renderLedger(); return; }
       var field = el.getAttribute("data-lfield");
-      if (field === "shares" || field === "price" || field === "amount") {
+      if (field === "shares" || field === "price" || field === "amount" || field === "cost_price") {
         var idx = Number(el.getAttribute("data-lidx"));
         var row = ledgerRows()[idx];
         if (row) {
-          var v = String(el.value).trim();
-          row[field] = v === "" ? "" : Math.max(0, Number(v) || 0);
+          var raw = String(el.value).trim();
+          var v = parseDecimal(raw);
+          row[field] = raw === "" ? "" : (isFinite(v) ? Math.max(0, v) : "");
           el.value = row[field] === "" ? "" : String(row[field]);
         }
         markDirty();
@@ -474,12 +498,13 @@
       var el = e.target;
       if (el.tagName !== "INPUT") return;
       var field = el.getAttribute("data-lfield");
-      if (field !== "shares" && field !== "price" && field !== "amount") return;
+      if (field !== "shares" && field !== "price" && field !== "amount" && field !== "cost_price") return;
       var idx = Number(el.getAttribute("data-lidx"));
       var row = ledgerRows()[idx];
       if (!row) return;
-      var v = String(el.value).trim().replace(/[^0-9.]/g, "");
-      row[field] = v === "" ? "" : Math.max(0, Number(v) || 0);
+      var raw = String(el.value).trim();
+      var v = parseDecimal(raw);
+      row[field] = raw === "" ? "" : (isFinite(v) ? Math.max(0, v) : "");
       el.value = row[field] === "" ? "" : String(row[field]);
       updateLedgerHint();
     }, true);
@@ -494,17 +519,21 @@
         cw.querySelectorAll("[data-lfield]").forEach(function (f) {
           crow[f.getAttribute("data-lfield")] = f.value;
         });
+        var shares = parseDecimal(crow.shares);
+        var price = parseDecimal(crow.price);
+        var amount = parseDecimal(crow.amount);
+        var costPrice = parseDecimal(crow.cost_price);
         var msg = "";
         if (!crow.id) msg = "请先选择卖出标的";
-        else if (!(Number(crow.shares) > 0)) msg = "卖出份额需大于 0";
-        else if (!(Number(crow.price) > 0) && !(Number(crow.amount) > 0)) msg = "成交价或卖出金额至少要填一个";
-        else if (!(Number(crow.cost_price) > 0)) msg = "成本价需大于 0（该标的已无持仓成本，请在成本价格里手动填）";
+        else if (!(shares > 0)) msg = "卖出份额需大于 0";
+        else if (!(price > 0) && !(amount > 0)) msg = "成交价或卖出金额至少要填一个";
+        else if (!(costPrice > 0)) msg = "成本价需大于 0（该标的已无持仓成本，请在成本价格里手动填）";
         if (msg) { toast(msg); return; }
         crow.confirmed = true;
-        crow.shares = Number(crow.shares) || 0;
-        crow.price = Number(crow.price) || 0;
-        crow.amount = crow.amount === "" ? "" : Number(crow.amount) || 0;
-        crow.cost_price = Number(crow.cost_price) || tradCost(crow.id) || 0;
+        crow.shares = shares || 0;
+        crow.price = price || 0;
+        crow.amount = (crow.amount === "" || crow.amount === undefined) ? "" : (amount || 0);
+        crow.cost_price = costPrice || tradCost(crow.id) || 0;
         // 快照币种和名称：之后即使清仓把该标的从持仓表删掉，已实现盈亏仍能正确计价/显示
         var hitRow = (state.holdings.traditional || []).filter(function (t) {
           return String(t.id || "").toUpperCase() === String(crow.id).toUpperCase();
