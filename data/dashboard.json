@@ -5,14 +5,14 @@
     "title": "全维度资产统计",
     "subtitle": "传统股票/基金 + 加密货币 合并统计 · 份额 × 价格 = 市值",
     "version": "1.9.2",
-    "version_date": "2026.12.07",
-    "generated_at": "2026-12-07T23:17:09+08:00",
+    "version_date": "2026.12.08",
+    "generated_at": "2026-12-08T08:35:23+08:00",
     "build_source": "manual",
     "crypto_price_mode": "live",
     "page_version": "1.9.2",
     "base_currency": "CNY",
     "fx": {
-      "usdcny": 6.674,
+      "usdcny": 6.6797,
       "source": "open.er-api.com"
     },
     "sources": {
@@ -23,11 +23,11 @@
     }
   },
   "summary": {
-    "total_cny": 85668.36,
-    "traditional_cny": 2354.88,
-    "crypto_cny": 52946.64,
-    "cash_cny": 30366.84,
-    "stable_cash_cny": 26750.84,
+    "total_cny": 85114.94,
+    "traditional_cny": 2351.02,
+    "crypto_cny": 52374.32,
+    "cash_cny": 30389.6,
+    "stable_cash_cny": 26773.6,
     "fiat_cash_cny": 3616.0,
     "cash_detail": [
       {
@@ -38,46 +38,46 @@
         "value_cny": 3616.0
       }
     ],
-    "crypto_account_cny": 79697.48,
-    "traditional_weight": 2.75,
-    "crypto_weight": 61.8,
-    "cash_weight": 35.45,
-    "day_change_cny": 1709.59,
-    "day_change_pct": 2.04,
-    "crypto_usdt": 12454.11,
+    "crypto_account_cny": 79147.92,
+    "traditional_weight": 2.76,
+    "crypto_weight": 61.53,
+    "cash_weight": 35.7,
+    "day_change_cny": -644.83,
+    "day_change_pct": -0.75,
+    "crypto_usdt": 12369.12,
     "count": 10,
     "pending_count": 0,
     "pending_ids": [],
-    "traditional_cost_cny": 2432.08,
-    "traditional_pnl_cny": -101.18,
-    "traditional_unrealized_cny": -77.19,
-    "traditional_realized_cny": -23.99,
-    "traditional_day_change_cny": -141.11,
-    "traditional_day_change_pct": -5.65,
-    "traditional_pnl_pct": -4.16,
+    "traditional_cost_cny": 2434.14,
+    "traditional_pnl_cny": -107.84,
+    "traditional_unrealized_cny": -83.13,
+    "traditional_realized_cny": -24.71,
+    "traditional_day_change_cny": -6.66,
+    "traditional_day_change_pct": -0.28,
+    "traditional_pnl_pct": -4.43,
     "cost_pending_count": 0,
     "cost_pending_ids": [],
     "rtoken_count": 0,
     "rtoken_value_usd": 0,
     "rtoken_updated_at": "",
-    "futures_pnl_cny": -3421.23,
-    "futures_margin_cny": 38159.17,
-    "futures_day_cny": 861.19,
-    "crypto_pnl_cny": -24421.77,
-    "crypto_realized_cny": -18.25,
-    "crypto_day_change_cny": 1850.7,
-    "crypto_day_change_pct": 3.62,
-    "crypto_pnl_usdt": -3659.23,
-    "crypto_pnl_pct": -31.57,
-    "total_pnl_cny": -24522.95,
-    "total_pnl_pct": -23.02
+    "futures_pnl_cny": -3474.15,
+    "futures_margin_cny": 38279.78,
+    "futures_day_cny": -52.92,
+    "crypto_pnl_cny": -25059.94,
+    "crypto_realized_cny": -18.27,
+    "crypto_day_change_cny": -638.17,
+    "crypto_day_change_pct": -1.2,
+    "crypto_pnl_usdt": -3751.65,
+    "crypto_pnl_pct": -32.37,
+    "total_pnl_cny": -25167.78,
+    "total_pnl_pct": -23.6
   },
   "groups": [
     {
       "key": "traditional",
       "name": "传统股票 & 基金",
-      "cny": 2354.88,
-      "weight": 2.75,
+      "cny": 2351.02,
+      "weight": 2.76,
       "count": 4,
       "items": [
         "VOO",
@@ -89,8 +89,8 @@
     {
       "key": "crypto",
       "name": "加密货币",
-      "cny": 52946.64,
-      "weight": 61.8,
+      "cny": 52374.32,
+      "weight": 61.53,
       "count": 3,
       "items": [
         "SOL",
@@ -101,8 +101,8 @@
     {
       "key": "cash",
       "name": "现金",
-      "cny": 30366.84,
-      "weight": 35.45,
+      "cny": 30389.6,
+      "weight": 35.7,
       "count": 3,
       "items": [
         "USDGO",
@@ -112,7 +112,7 @@
     }
   ],
   "futures": {
-    "updated_at": "2026-12-07T23:16:41+08:00",
+    "updated_at": "2026-12-08T08:35:05+08:00",
     "count": 2,
     "items": [
       {
@@ -120,87 +120,87 @@
         "name": "BTCUSD_CM 空单",
         "asset_class": "合约（币本位永续）",
         "group": "futures",
-        "shares": 0.02093989,
+        "shares": 0.02114295,
         "shares_unit": "BTC",
-        "contracts": 991.0,
-        "price": 47177.1,
+        "contracts": 1001.0,
+        "price": 47095.2,
         "currency": "USD",
         "change_pct": null,
-        "cost_price": 47397.1,
-        "cost_cny": 6587.54,
-        "value_native": 6618.21,
-        "value_cny": 6618.21,
-        "margin_cny": 6587.54,
+        "cost_price": 47394.1448,
+        "cost_cny": 6658.55,
+        "value_native": 6700.77,
+        "value_cny": 6700.77,
+        "margin_cny": 6658.55,
         "day_change_cny": 0.0,
         "day_basis": "live",
-        "pnl_cny": 30.67,
-        "pnl_pct": 0.47,
+        "pnl_cny": 42.22,
+        "pnl_pct": 0.63,
         "weight": null,
         "pending": false,
         "price_source": "Bitget v3 持仓接口",
-        "price_ts": "2026-12-07T23:16:41+08:00",
-        "margin_native": 0.02093989,
+        "price_ts": "2026-12-08T08:35:05+08:00",
+        "margin_native": 0.02114295,
         "margin_coin": "BTC",
-        "notional_usd": 991.0,
-        "notional_cny": 6613.96,
+        "notional_usd": 1001.0,
+        "notional_cny": 6686.38,
         "leverage": 1.0,
         "liq_price": 0.0,
-        "unrealized_native": 9.75e-05,
-        "avg_price": 47397.1,
-        "mark_price": 47177.1,
-        "break_even_price": 47340.2,
-        "realized_native": -1.254e-05,
-        "funding_native": 0.0,
-        "fee_native": -1.254e-05,
-        "realized_cny": -3.94
+        "unrealized_native": 0.00013406,
+        "avg_price": 47394.1448,
+        "mark_price": 47095.2,
+        "break_even_price": 47316.0,
+        "realized_native": -2.214e-05,
+        "funding_native": -9.47e-06,
+        "fee_native": -1.267e-05,
+        "realized_cny": -6.97
       },
       {
         "id": "BTCUSD_CM-long",
         "name": "BTCUSD_CM 多单",
         "asset_class": "合约（币本位永续）",
         "group": "futures",
-        "shares": 0.10035711,
+        "shares": 0.10040715,
         "shares_unit": "BTC",
         "contracts": 5234.0,
-        "price": 47177.1,
+        "price": 47095.2,
         "currency": "USD",
         "change_pct": null,
         "cost_price": 52355.1604,
-        "cost_cny": 31571.63,
-        "value_native": 28119.73,
-        "value_cny": 28119.73,
-        "margin_cny": 31571.63,
-        "day_change_cny": 861.19,
+        "cost_cny": 31621.23,
+        "value_native": 28104.87,
+        "value_cny": 28104.87,
+        "margin_cny": 31621.23,
+        "day_change_cny": -52.92,
         "day_basis": "live",
-        "pnl_cny": -3451.91,
-        "pnl_pct": -10.93,
+        "pnl_cny": -3516.36,
+        "pnl_pct": -11.12,
         "weight": null,
         "pending": false,
         "price_source": "Bitget v3 持仓接口",
-        "price_ts": "2026-12-07T23:16:41+08:00",
-        "margin_native": 0.10035711,
+        "price_ts": "2026-12-08T08:35:05+08:00",
+        "margin_native": 0.10040715,
         "margin_coin": "BTC",
         "notional_usd": 5234.0,
-        "notional_cny": 34931.84,
+        "notional_cny": 34961.57,
         "leverage": 1.0,
-        "liq_price": 26247.3,
-        "unrealized_native": -0.01097261,
+        "liq_price": 26240.7,
+        "unrealized_native": -0.01116554,
         "avg_price": 52355.1604,
-        "mark_price": 47177.1,
-        "break_even_price": 52249.4,
-        "realized_native": 0.00026229,
-        "funding_native": 0.00029017,
+        "mark_price": 47095.2,
+        "break_even_price": 52223.4,
+        "realized_native": 0.00031233,
+        "funding_native": 0.00034021,
         "fee_native": -2.788e-05,
-        "realized_cny": 82.51
+        "realized_cny": 98.36
       }
     ],
-    "total_pnl_cny": -3421.23,
-    "total_margin_cny": 38159.17,
-    "total_realized_cny": 78.57,
-    "total_realized_native": 0.00024975,
-    "total_funding_native": 0.00029017,
-    "total_fee_native": -4.042e-05,
-    "day_cny": 861.19,
+    "total_pnl_cny": -3474.15,
+    "total_margin_cny": 38279.78,
+    "total_realized_cny": 91.39,
+    "total_realized_native": 0.00029019,
+    "total_funding_native": 0.00033074,
+    "total_fee_native": -4.055e-05,
+    "day_cny": -52.92,
     "note": "保证金已计入对应币的份额（不重复计入总资产），名义价值仅作风险参考",
     "merged_into": "crypto"
   },
@@ -212,23 +212,23 @@
       "group": "traditional",
       "shares": 0.4132,
       "cost_price": 687.937,
-      "price": 664.83,
+      "price": 662.89,
       "currency": "USD",
-      "change_pct": -0.68,
-      "value_native": 274.71,
-      "value_cny": 1833.41,
+      "change_pct": -0.97,
+      "value_native": 273.91,
+      "value_cny": 1829.61,
       "cost_native": 284.26,
-      "cost_cny": 1897.13,
-      "pnl_cny": -63.72,
-      "pnl_pct": -3.36,
+      "cost_cny": 1898.74,
+      "pnl_cny": -69.13,
+      "pnl_pct": -3.64,
       "cost_pending": false,
-      "day_change_cny": -73.12,
+      "day_change_cny": -5.35,
       "day_basis": "prev_snapshot",
       "price_source": "腾讯实时",
-      "price_ts": "2026-12-07 10:16:59",
+      "price_ts": "2026-12-07 16:00:01",
       "pending": false,
       "note": "",
-      "weight": 2.14
+      "weight": 2.15
     },
     {
       "id": "QQQI",
@@ -237,20 +237,20 @@
       "group": "traditional",
       "shares": 0.0306,
       "cost_price": 48.895,
-      "price": 48.48,
+      "price": 48.32,
       "currency": "USD",
-      "change_pct": -1.05,
+      "change_pct": -1.39,
       "value_native": 1.48,
-      "value_cny": 9.9,
+      "value_cny": 9.88,
       "cost_native": 1.5,
       "cost_cny": 9.99,
-      "pnl_cny": -0.08,
-      "pnl_pct": -0.85,
+      "pnl_cny": -0.12,
+      "pnl_pct": -1.18,
       "cost_pending": false,
-      "day_change_cny": -149.34,
+      "day_change_cny": -0.03,
       "day_basis": "prev_snapshot",
       "price_source": "腾讯实时",
-      "price_ts": "2026-12-07 10:16:58",
+      "price_ts": "2026-12-07 16:00:01",
       "pending": false,
       "note": "",
       "weight": 0.01
@@ -262,20 +262,20 @@
       "group": "traditional",
       "shares": 0.8093,
       "cost_price": 55.804,
-      "price": 53.58,
+      "price": 53.48,
       "currency": "USD",
-      "change_pct": -1.22,
-      "value_native": 43.36,
-      "value_cny": 289.4,
+      "change_pct": -1.4,
+      "value_native": 43.28,
+      "value_cny": 289.11,
       "cost_native": 45.16,
-      "cost_cny": 301.41,
-      "pnl_cny": -12.01,
-      "pnl_pct": -3.99,
+      "cost_cny": 301.67,
+      "pnl_cny": -12.56,
+      "pnl_pct": -4.16,
       "cost_pending": false,
-      "day_change_cny": -12.37,
+      "day_change_cny": -0.54,
       "day_basis": "prev_snapshot",
       "price_source": "腾讯实时",
-      "price_ts": "2026-12-07 10:16:59",
+      "price_ts": "2026-12-07 16:00:01",
       "pending": false,
       "note": "",
       "weight": 0.34
@@ -287,20 +287,20 @@
       "group": "traditional",
       "shares": 0.4912,
       "cost_price": 68.192,
-      "price": 67.77,
+      "price": 67.79,
       "currency": "USD",
-      "change_pct": -0.24,
-      "value_native": 33.29,
-      "value_cny": 222.17,
+      "change_pct": -0.21,
+      "value_native": 33.3,
+      "value_cny": 222.42,
       "cost_native": 33.5,
-      "cost_cny": 223.55,
-      "pnl_cny": -1.38,
-      "pnl_pct": -0.62,
+      "cost_cny": 223.74,
+      "pnl_cny": -1.32,
+      "pnl_pct": -0.59,
       "cost_pending": false,
-      "day_change_cny": -2.66,
+      "day_change_cny": 0.07,
       "day_basis": "prev_snapshot",
       "price_source": "腾讯实时",
-      "price_ts": "2026-12-07 10:16:59",
+      "price_ts": "2026-12-07 16:00:01",
       "pending": false,
       "note": "",
       "weight": 0.26
@@ -315,14 +315,14 @@
       "currency": "USDT",
       "change_pct": 0.0,
       "value_native": 4008.2,
-      "value_cny": 26750.84,
+      "value_cny": 26773.6,
       "day_change_cny": 0.0,
       "day_basis": "prev_snapshot",
       "price_source": "面值",
-      "price_ts": "2026-12-07T23:16:43+08:00",
+      "price_ts": "2026-12-08T08:35:06+08:00",
       "pending": false,
       "note": "Bitget 账户",
-      "weight": 31.23
+      "weight": 31.46
     },
     {
       "id": "SOL",
@@ -330,24 +330,24 @@
       "asset_class": "加密货币",
       "group": "crypto",
       "shares": 44.25442128,
-      "price": 61.18,
+      "price": 59.2,
       "currency": "USDT",
-      "change_pct": 0.07,
-      "value_native": 2707.49,
-      "value_cny": 18069.82,
-      "day_change_cny": 0.04,
+      "change_pct": -3.24,
+      "value_native": 2619.86,
+      "value_cny": 17499.9,
+      "day_change_cny": -585.3,
       "day_basis": "prev_snapshot",
       "price_source": "Bitget 实时价",
-      "price_ts": "2026-12-07T23:16:43+08:00",
+      "price_ts": "2026-12-08T08:35:06+08:00",
       "pending": false,
       "note": "Bitget 现货 0 + 理财 0 + 手工补登 44.2544（BGSOL 赎回 44.10242128 SOL + 原现货 0.152 SOL，合计 44.25442128 已转入理财；理财接口暂未读出，按 2026-12-07 16:57 流水手工补登，接口读到 SOL 后删除）",
       "cost_pending_usdt": 0,
-      "cost_cny": 23953.85,
+      "cost_cny": 23974.23,
       "cost_price": 81.1019,
-      "pnl_cny": -5884.03,
-      "pnl_pct": -24.56,
+      "pnl_cny": -6474.33,
+      "pnl_pct": -27.01,
       "cost_source": "净入金校准 + Bitget 成交",
-      "weight": 21.09
+      "weight": 20.56
     },
     {
       "id": "BGB",
@@ -355,21 +355,21 @@
       "asset_class": "加密货币",
       "group": "crypto",
       "shares": 7.52358722,
-      "price": 1.2972,
+      "price": 1.2986,
       "currency": "USDT",
-      "change_pct": -1.48,
-      "value_native": 9.76,
-      "value_cny": 65.14,
-      "day_change_cny": -0.98,
+      "change_pct": 0.11,
+      "value_native": 9.77,
+      "value_cny": 65.26,
+      "day_change_cny": 0.07,
       "day_basis": "prev_snapshot",
       "price_source": "Bitget 实时价",
-      "price_ts": "2026-12-07T23:16:43+08:00",
+      "price_ts": "2026-12-08T08:35:06+08:00",
       "pending": false,
       "note": "Bitget 现货 7.52359 + 理财 0",
       "cost_pending_usdt": 0,
       "cost_cny": 0.0,
       "cost_price": 0.0,
-      "pnl_cny": 65.14,
+      "pnl_cny": 65.26,
       "pnl_pct": null,
       "cost_source": "净入金校准 + Bitget 成交",
       "weight": 0.08
@@ -379,25 +379,25 @@
       "name": "BTC",
       "asset_class": "加密货币",
       "group": "crypto",
-      "shares": 0.11064571,
-      "price": 47141.42,
+      "shares": 0.11052979,
+      "price": 47147.32,
       "currency": "USDT",
-      "change_pct": 2.44,
-      "value_native": 5216.0,
-      "value_cny": 34811.68,
-      "day_change_cny": 806.0,
+      "change_pct": 0.01,
+      "value_native": 5211.18,
+      "value_cny": 34809.16,
+      "day_change_cny": 4.36,
       "day_basis": "prev_snapshot",
       "price_source": "Bitget 实时价",
-      "price_ts": "2026-12-07T23:16:43+08:00",
+      "price_ts": "2026-12-08T08:35:06+08:00",
       "pending": false,
-      "note": "Bitget 现货 0.00022382 + 理财 0 + 合约保证金 0.121297（含合约浮盈 -0.010875 BTC）",
+      "note": "Bitget 现货 1.117e-05 + 理财 0 + 合约保证金 0.12155（含合约浮盈 -0.011031 BTC）",
       "cost_pending_usdt": 0,
-      "cost_cny": 53396.31,
-      "cost_price": 72308.4358,
-      "pnl_cny": -18584.63,
-      "pnl_pct": -28.4,
+      "cost_cny": 53441.76,
+      "cost_price": 72384.2793,
+      "pnl_cny": -18632.6,
+      "pnl_pct": -28.36,
       "cost_source": "净入金校准 + Bitget 成交",
-      "weight": 40.64
+      "weight": 40.9
     },
     {
       "id": "USDT",
@@ -407,13 +407,13 @@
       "shares": 8.818e-05,
       "price": 1.0,
       "currency": "USDT",
-      "change_pct": null,
+      "change_pct": 0.0,
       "value_native": 0.0,
       "value_cny": 0.0,
       "day_change_cny": 0.0,
-      "day_basis": "live",
+      "day_basis": "prev_snapshot",
       "price_source": "面值",
-      "price_ts": "2026-12-07T23:16:43+08:00",
+      "price_ts": "2026-12-08T08:35:06+08:00",
       "pending": false,
       "note": "Bitget 账户",
       "weight": 0.0
@@ -435,7 +435,7 @@
       "pending": false,
       "updated_at": "",
       "note": "",
-      "weight": 4.22
+      "weight": 4.25
     }
   ],
   "crypto_meta": {
@@ -443,17 +443,17 @@
     "url": "Bitget 私有接口（现货+理财）",
     "price_mode": "live",
     "live_price_count": 3,
-    "updated_at": "2026-12-07T23:16:43+08:00",
-    "snapshot_date": "2026-12-07",
+    "updated_at": "2026-12-08T08:35:06+08:00",
+    "snapshot_date": "2026-12-08",
     "coin_count": 5,
-    "total_usdt": 12454.11,
+    "total_usdt": 12369.12,
     "net_deposit_usdt": 15569.56
   },
   "events": {
-    "updated_at": "2026-12-07T23:17:03+08:00",
+    "updated_at": "2026-12-08T08:35:19+08:00",
     "window": {
-      "start": "2026-09-10",
-      "end": "2026-12-07"
+      "start": "2026-09-11",
+      "end": "2026-12-08"
     },
     "trades": [
       {
@@ -2570,6 +2570,13 @@
       }
     ],
     "earn_daily": [
+      {
+        "day": "2026-12-08",
+        "coin": "USDGO",
+        "qty": 0.41180157,
+        "value_usdt": 0.411802,
+        "count": 1
+      },
       {
         "day": "2026-12-07",
         "coin": "USDGO",
@@ -6244,17 +6251,17 @@
     },
     "counts": {
       "trades": 176,
-      "earn_daily": 269,
+      "earn_daily": 270,
       "earn_raw": 1,
       "flows": 18,
       "transfers": 87
     }
   },
   "pnl_breakdown": {
-    "prev_date": "2026-12-06",
-    "fx_usdcny": 6.674,
-    "generated_at": "2026-12-07T23:17:09+08:00",
-    "day_total_cny": 1709.59,
+    "prev_date": "2026-12-07",
+    "fx_usdcny": 6.6797,
+    "generated_at": "2026-12-08T08:35:23+08:00",
+    "day_total_cny": -644.83,
     "day_basis": "pnl_delta",
     "flow_fresh": true,
     "today_flow_cny": 0.0,
@@ -6262,9 +6269,9 @@
       {
         "key": "traditional",
         "name": "传统股票 & 基金",
-        "pnl_cny": -101.18,
-        "unrealized_cny": -77.19,
-        "realized_cny": -23.99,
+        "pnl_cny": -107.84,
+        "unrealized_cny": -83.13,
+        "realized_cny": -24.71,
         "realized_entries": [
           {
             "date": "2026-12-07",
@@ -6274,9 +6281,9 @@
             "price": 666.38,
             "cost_price": 687.937,
             "pnl_native": -43.11,
-            "pnl_cny": -287.74,
-            "price_cny": 4447.4354,
-            "cost_price_cny": 4591.3074,
+            "pnl_cny": -287.99,
+            "price_cny": 4451.2205,
+            "cost_price_cny": 4595.2148,
             "note": "",
             "name": "标普500 ETF（VOO）"
           },
@@ -6288,9 +6295,9 @@
             "price": 48.71,
             "cost_price": 48.895,
             "pnl_native": -7.95,
-            "pnl_cny": -53.09,
-            "price_cny": 325.0917,
-            "cost_price_cny": 326.3264,
+            "pnl_cny": -53.14,
+            "price_cny": 325.3683,
+            "cost_price_cny": 326.6041,
             "note": "",
             "name": "纳指100高收益 ETF（QQQI）"
           },
@@ -6302,9 +6309,9 @@
             "price": 54.08,
             "cost_price": 55.804,
             "pnl_native": -3.45,
-            "pnl_cny": -23.01,
-            "price_cny": 360.9312,
-            "cost_price_cny": 372.4372,
+            "pnl_cny": -23.03,
+            "price_cny": 361.2383,
+            "cost_price_cny": 372.7541,
             "note": "",
             "name": "富时新兴市场指数"
           },
@@ -6317,8 +6324,8 @@
             "cost_price": 68.192,
             "pnl_native": -0.6,
             "pnl_cny": -4.03,
-            "price_cny": 453.0994,
-            "cost_price_cny": 455.115,
+            "price_cny": 453.485,
+            "cost_price_cny": 455.5023,
             "note": "",
             "name": "富时发达市场指数"
           },
@@ -6344,35 +6351,35 @@
             "price": 268.0504,
             "cost_price": 292.182,
             "pnl_native": -71.8,
-            "pnl_cny": -479.19,
-            "price_cny": 1788.9745,
-            "cost_price_cny": 1950.0294,
+            "pnl_cny": -479.59,
+            "price_cny": 1790.4971,
+            "cost_price_cny": 1951.689,
             "note": "",
             "name": "纳指100 ETF（QQQM）"
           }
         ],
-        "pnl_pct": -4.16,
-        "cost_cny": 2432.08,
-        "day_cny": -141.11,
-        "day_pct": -5.65,
+        "pnl_pct": -4.43,
+        "cost_cny": 2434.14,
+        "day_cny": -6.66,
+        "day_pct": -0.28,
         "items": [
           {
             "id": "VOO",
             "name": "标普500 ETF（VOO）",
             "shares": 0.4132,
             "shares_unit": null,
-            "prev_shares": 2.4132,
-            "prev_price": 669.37,
-            "prev_date": "2026-12-06",
-            "price": 664.83,
+            "prev_shares": 0.4132,
+            "prev_price": 664.83,
+            "prev_date": "2026-12-07",
+            "price": 662.89,
             "currency": "USD",
-            "fx": 6.674,
+            "fx": 6.6797,
             "cost_price": 687.937,
-            "cost_cny": 1897.13,
-            "value_cny": 1833.41,
-            "day_change_cny": -73.12,
+            "cost_cny": 1898.74,
+            "value_cny": 1829.61,
+            "day_change_cny": -5.35,
             "day_basis": "prev_snapshot",
-            "pnl_cny": -63.72,
+            "pnl_cny": -69.13,
             "price_source": "腾讯实时",
             "note": null
           },
@@ -6381,18 +6388,18 @@
             "name": "纳指100高收益 ETF（QQQI）",
             "shares": 0.0306,
             "shares_unit": null,
-            "prev_shares": 43.0306,
-            "prev_price": 49.0,
-            "prev_date": "2026-12-06",
-            "price": 48.48,
+            "prev_shares": 0.0306,
+            "prev_price": 48.48,
+            "prev_date": "2026-12-07",
+            "price": 48.32,
             "currency": "USD",
-            "fx": 6.674,
+            "fx": 6.6797,
             "cost_price": 48.895,
             "cost_cny": 9.99,
-            "value_cny": 9.9,
-            "day_change_cny": -149.34,
+            "value_cny": 9.88,
+            "day_change_cny": -0.03,
             "day_basis": "prev_snapshot",
-            "pnl_cny": -0.08,
+            "pnl_cny": -0.12,
             "price_source": "腾讯实时",
             "note": null
           },
@@ -6401,18 +6408,18 @@
             "name": "富时新兴市场指数（VWO）",
             "shares": 0.8093,
             "shares_unit": null,
-            "prev_shares": 2.8093,
-            "prev_price": 54.24,
-            "prev_date": "2026-12-06",
-            "price": 53.58,
+            "prev_shares": 0.8093,
+            "prev_price": 53.58,
+            "prev_date": "2026-12-07",
+            "price": 53.48,
             "currency": "USD",
-            "fx": 6.674,
+            "fx": 6.6797,
             "cost_price": 55.804,
-            "cost_cny": 301.41,
-            "value_cny": 289.4,
-            "day_change_cny": -12.37,
+            "cost_cny": 301.67,
+            "value_cny": 289.11,
+            "day_change_cny": -0.54,
             "day_basis": "prev_snapshot",
-            "pnl_cny": -12.01,
+            "pnl_cny": -12.56,
             "price_source": "腾讯实时",
             "note": null
           },
@@ -6421,18 +6428,18 @@
             "name": "富时发达市场指数（VEA）",
             "shares": 0.4912,
             "shares_unit": null,
-            "prev_shares": 2.4912,
-            "prev_price": 67.93,
-            "prev_date": "2026-12-06",
-            "price": 67.77,
+            "prev_shares": 0.4912,
+            "prev_price": 67.77,
+            "prev_date": "2026-12-07",
+            "price": 67.79,
             "currency": "USD",
-            "fx": 6.674,
+            "fx": 6.6797,
             "cost_price": 68.192,
-            "cost_cny": 223.55,
-            "value_cny": 222.17,
-            "day_change_cny": -2.66,
+            "cost_cny": 223.74,
+            "value_cny": 222.42,
+            "day_change_cny": 0.07,
             "day_basis": "prev_snapshot",
-            "pnl_cny": -1.38,
+            "pnl_cny": -1.32,
             "price_source": "腾讯实时",
             "note": null
           }
@@ -6441,12 +6448,12 @@
       {
         "key": "futures",
         "name": "合约（币本位永续）",
-        "pnl_cny": -3421.23,
-        "unrealized_cny": -3421.23,
+        "pnl_cny": -3474.15,
+        "unrealized_cny": -3474.15,
         "realized_cny": 0.0,
         "realized_entries": [],
-        "pnl_pct": -8.97,
-        "cost_cny": 38159.17,
+        "pnl_pct": -9.08,
+        "cost_cny": 38279.78,
         "day_cny": null,
         "day_pct": null,
         "note": "成本 = 逐仓保证金；浮盈已并入 BTC 权益，不计入总盈亏/当日浮动加总",
@@ -6454,40 +6461,40 @@
           {
             "id": "BTCUSD_CM-short",
             "name": "BTCUSD_CM 空单",
-            "shares": 0.02093989,
+            "shares": 0.02114295,
             "shares_unit": "BTC",
             "prev_shares": null,
             "prev_price": null,
-            "prev_date": "2026-12-06",
-            "price": 47177.1,
+            "prev_date": "2026-12-07",
+            "price": 47095.2,
             "currency": "USD",
-            "fx": 6.674,
-            "cost_price": 47397.1,
-            "cost_cny": 6587.54,
-            "value_cny": 6618.21,
+            "fx": 6.6797,
+            "cost_price": 47394.1448,
+            "cost_cny": 6658.55,
+            "value_cny": 6700.77,
             "day_change_cny": 0.0,
             "day_basis": "live",
-            "pnl_cny": 30.67,
+            "pnl_cny": 42.22,
             "price_source": "Bitget v3 持仓接口",
             "note": null
           },
           {
             "id": "BTCUSD_CM-long",
             "name": "BTCUSD_CM 多单",
-            "shares": 0.10035711,
+            "shares": 0.10040715,
             "shares_unit": "BTC",
             "prev_shares": null,
             "prev_price": null,
-            "prev_date": "2026-12-06",
-            "price": 47177.1,
+            "prev_date": "2026-12-07",
+            "price": 47095.2,
             "currency": "USD",
-            "fx": 6.674,
+            "fx": 6.6797,
             "cost_price": 52355.1604,
-            "cost_cny": 31571.63,
-            "value_cny": 28119.73,
-            "day_change_cny": 861.19,
+            "cost_cny": 31621.23,
+            "value_cny": 28104.87,
+            "day_change_cny": -52.92,
             "day_basis": "live",
-            "pnl_cny": -3451.91,
+            "pnl_cny": -3516.36,
             "price_source": "Bitget v3 持仓接口",
             "note": null
           }
@@ -6496,31 +6503,31 @@
       {
         "key": "crypto",
         "name": "加密货币",
-        "pnl_cny": -24421.77,
-        "unrealized_cny": -24403.52,
-        "pnl_pct": -31.57,
-        "cost_cny": 77350.16,
-        "realized_cny": -18.25,
-        "day_cny": 1850.7,
-        "day_pct": 3.62,
+        "pnl_cny": -25059.94,
+        "unrealized_cny": -25041.67,
+        "pnl_pct": -32.37,
+        "cost_cny": 77415.99,
+        "realized_cny": -18.27,
+        "day_cny": -638.17,
+        "day_pct": -1.2,
         "items": [
           {
             "id": "SOL",
             "name": "SOL",
             "shares": 44.25442128,
             "shares_unit": null,
-            "prev_shares": 0.152,
-            "prev_price": 61.14,
-            "prev_date": "2026-12-06",
-            "price": 61.18,
+            "prev_shares": 44.25442128,
+            "prev_price": 61.18,
+            "prev_date": "2026-12-07",
+            "price": 59.2,
             "currency": "USDT",
-            "fx": 6.674,
+            "fx": 6.6797,
             "cost_price": 81.1019,
-            "cost_cny": 23953.85,
-            "value_cny": 18069.82,
-            "day_change_cny": 0.04,
+            "cost_cny": 23974.23,
+            "value_cny": 17499.9,
+            "day_change_cny": -585.3,
             "day_basis": "prev_snapshot",
-            "pnl_cny": -5884.03,
+            "pnl_cny": -6474.33,
             "price_source": "Bitget 实时价",
             "note": null
           },
@@ -6530,37 +6537,37 @@
             "shares": 7.52358722,
             "shares_unit": null,
             "prev_shares": 7.52358722,
-            "prev_price": 1.3167,
-            "prev_date": "2026-12-06",
-            "price": 1.2972,
+            "prev_price": 1.2972,
+            "prev_date": "2026-12-07",
+            "price": 1.2986,
             "currency": "USDT",
-            "fx": 6.674,
+            "fx": 6.6797,
             "cost_price": 0.0,
             "cost_cny": 0.0,
-            "value_cny": 65.14,
-            "day_change_cny": -0.98,
+            "value_cny": 65.26,
+            "day_change_cny": 0.07,
             "day_basis": "prev_snapshot",
-            "pnl_cny": 65.14,
+            "pnl_cny": 65.26,
             "price_source": "Bitget 实时价",
             "note": null
           },
           {
             "id": "BTC",
             "name": "BTC",
-            "shares": 0.11064571,
+            "shares": 0.11052979,
             "shares_unit": null,
-            "prev_shares": 0.10749175,
-            "prev_price": 46017.92,
-            "prev_date": "2026-12-06",
-            "price": 47141.42,
+            "prev_shares": 0.11064571,
+            "prev_price": 47141.42,
+            "prev_date": "2026-12-07",
+            "price": 47147.32,
             "currency": "USDT",
-            "fx": 6.674,
-            "cost_price": 72308.4358,
-            "cost_cny": 53396.31,
-            "value_cny": 34811.68,
-            "day_change_cny": 806.0,
+            "fx": 6.6797,
+            "cost_price": 72384.2793,
+            "cost_cny": 53441.76,
+            "value_cny": 34809.16,
+            "day_change_cny": 4.36,
             "day_basis": "prev_snapshot",
-            "pnl_cny": -18584.63,
+            "pnl_cny": -18632.6,
             "price_source": "Bitget 实时价",
             "note": null
           }
@@ -6577,7 +6584,7 @@
         "price": 3640.35,
         "cost_price": 3782.5799,
         "pnl_usdt": -12.8664,
-        "pnl_cny": -85.87,
+        "pnl_cny": -85.94,
         "proceeds_usdt": 368.04
       },
       {
@@ -6587,7 +6594,7 @@
         "price": 1.2586,
         "cost_price": 0.0,
         "pnl_usdt": 10.1317,
-        "pnl_cny": 67.62,
+        "pnl_cny": 67.68,
         "proceeds_usdt": 10.13
       }
     ],
@@ -6600,9 +6607,9 @@
         "shares": 2.0,
         "price": 666.38,
         "cost_price": 687.937,
-        "price_cny": 4447.4354,
-        "cost_price_cny": 4591.3074,
-        "pnl_cny": -287.74,
+        "price_cny": 4451.2205,
+        "cost_price_cny": 4595.2148,
+        "pnl_cny": -287.99,
         "note": ""
       },
       {
@@ -6612,9 +6619,9 @@
         "shares": 43.0,
         "price": 48.71,
         "cost_price": 48.895,
-        "price_cny": 325.0917,
-        "cost_price_cny": 326.3264,
-        "pnl_cny": -53.09,
+        "price_cny": 325.3683,
+        "cost_price_cny": 326.6041,
+        "pnl_cny": -53.14,
         "note": ""
       },
       {
@@ -6624,9 +6631,9 @@
         "shares": 2.0,
         "price": 54.08,
         "cost_price": 55.804,
-        "price_cny": 360.9312,
-        "cost_price_cny": 372.4372,
-        "pnl_cny": -23.01,
+        "price_cny": 361.2383,
+        "cost_price_cny": 372.7541,
+        "pnl_cny": -23.03,
         "note": ""
       },
       {
@@ -6636,8 +6643,8 @@
         "shares": 2.0,
         "price": 67.89,
         "cost_price": 68.192,
-        "price_cny": 453.0994,
-        "cost_price_cny": 455.115,
+        "price_cny": 453.485,
+        "cost_price_cny": 455.5023,
         "pnl_cny": -4.03,
         "note": ""
       },
@@ -6660,9 +6667,9 @@
         "shares": 2.9753,
         "price": 268.0504,
         "cost_price": 292.182,
-        "price_cny": 1788.9745,
-        "cost_price_cny": 1950.0294,
-        "pnl_cny": -479.19,
+        "price_cny": 1790.4971,
+        "cost_price_cny": 1951.689,
+        "pnl_cny": -479.59,
         "note": ""
       }
     ]
@@ -7083,19 +7090,35 @@
       "total_pnl_cny": -24522.95,
       "traditional_pnl_cny": -101.18,
       "crypto_pnl_cny": -24421.77
+    },
+    {
+      "date": "2026-12-08",
+      "total_cny": 85114.94,
+      "traditional_cny": 2351.02,
+      "crypto_cny": 79147.92,
+      "cash_cny": 30389.6,
+      "day_change_cny": -644.83,
+      "day_change_pct": -0.75,
+      "fx_usdcny": 6.6797,
+      "crypto_usdt": 12369.12,
+      "crypto_coin_cny": 52374.32,
+      "stable_cash_cny": 26773.6,
+      "total_pnl_cny": -25167.78,
+      "traditional_pnl_cny": -107.84,
+      "crypto_pnl_cny": -25059.94
     }
   ],
   "analysis": {
-    "date": "2026-12-07",
-    "generated_at": "2026-12-07T23:17:09+08:00",
+    "date": "2026-12-08",
+    "generated_at": "2026-12-08T08:35:23+08:00",
     "price_mode": "live",
-    "headline": "今日资产 {total}，上涨 {day}（{pct}）；波动主要来自 BTC。",
-    "tone": "pos",
+    "headline": "今日资产 {total}，下跌 {day_abs}（{pct}）；波动主要来自 SOL。",
+    "tone": "neg",
     "bullets": [
       {
         "label": "盈亏",
-        "text": "总资产 {total}，今日 {day}（{pct}）；传统 {trad_day}，加密货币 {crypto_day}。贡献 BTC {up1} 拖累 QQQI {down1}、VOO {down2}。累计总盈亏 {pnl_total}（{pnl_pct}），其中加密 {pnl_crypto}、传统 {pnl_trad}。近 26 日累计 {range_chg}（{range_pct}），最佳 12-06（{best_day}）、最差 12-05（{worst_day}）。",
-        "tone": "pos"
+        "text": "总资产 {total}，今日 {day}（{pct}）；传统 {trad_day}，加密货币 {crypto_day}。拖累 SOL {down1}。累计总盈亏 {pnl_total}（{pnl_pct}），其中加密 {pnl_crypto}、传统 {pnl_trad}。近 27 日累计 {range_chg}（{range_pct}），最佳 12-06（{best_day}）、最差 12-05（{worst_day}）。",
+        "tone": "neg"
       },
       {
         "label": "结构",
@@ -7109,12 +7132,12 @@
       },
       {
         "label": "理财生息",
-        "text": "今日派息 0.02 USDT（BTC、USDGO，2 笔）；近 30 日 36.24，约 {earn30}，折年化约 {earn_apr}。",
+        "text": "今日派息 0.41 USDT（USDGO，1 笔）；近 30 日 34.36，约 {earn30}，折年化约 {earn_apr}。",
         "tone": "muted"
       },
       {
         "label": "已实现",
-        "text": "已实现累计：加密 {real_crypto}、传统 {real_trad}，共 8 笔，其中今日 4 笔；其余为未实现。",
+        "text": "已实现累计：加密 {real_crypto}、传统 {real_trad}，共 8 笔；其余为未实现。",
         "tone": "muted"
       },
       {
@@ -7125,59 +7148,51 @@
     ],
     "values": {
       "total": {
-        "v": 85668.36,
+        "v": 85114.94,
         "kind": "money"
       },
       "day": {
-        "v": 1709.59,
+        "v": -644.83,
         "kind": "signed"
       },
       "pct": {
-        "v": 2.04,
+        "v": -0.75,
         "kind": "pct"
       },
       "trad_day": {
-        "v": -141.11,
+        "v": -6.66,
         "kind": "signed"
       },
       "crypto_day": {
-        "v": 1850.7,
-        "kind": "signed"
-      },
-      "up1": {
-        "v": 806.0,
+        "v": -638.17,
         "kind": "signed"
       },
       "down1": {
-        "v": -149.34,
-        "kind": "signed"
-      },
-      "down2": {
-        "v": -73.12,
+        "v": -585.3,
         "kind": "signed"
       },
       "pnl_total": {
-        "v": -24522.95,
+        "v": -25167.78,
         "kind": "signed"
       },
       "pnl_pct": {
-        "v": -23.02,
+        "v": -23.6,
         "kind": "pct"
       },
       "pnl_crypto": {
-        "v": -24421.77,
+        "v": -25059.94,
         "kind": "signed"
       },
       "pnl_trad": {
-        "v": -101.18,
+        "v": -107.84,
         "kind": "signed"
       },
       "range_chg": {
-        "v": -26000.82,
+        "v": -26645.65,
         "kind": "signed"
       },
       "range_pct": {
-        "v": -20.2,
+        "v": -20.7,
         "kind": "pct"
       },
       "best_day": {
@@ -7189,31 +7204,31 @@
         "kind": "signed"
       },
       "w_crypto": {
-        "v": 61.8,
+        "v": 61.53,
         "kind": "ratio"
       },
       "w_trad": {
-        "v": 2.75,
+        "v": 2.76,
         "kind": "ratio"
       },
       "w_cash": {
-        "v": 35.45,
+        "v": 35.7,
         "kind": "ratio"
       },
       "val_btc": {
-        "v": 34811.68,
+        "v": 34809.16,
         "kind": "money"
       },
       "share_btc": {
-        "v": 65.75,
+        "v": 66.46,
         "kind": "ratio"
       },
       "val_sol": {
-        "v": 18069.82,
+        "v": 17499.9,
         "kind": "money"
       },
       "share_sol": {
-        "v": 34.13,
+        "v": 33.41,
         "kind": "ratio"
       },
       "share_top2": {
@@ -7221,35 +7236,35 @@
         "kind": "ratio"
       },
       "net_total": {
-        "v": 107171.86,
+        "v": 107263.07,
         "kind": "money"
       },
       "net_crypto": {
-        "v": 103911.6,
+        "v": 104000.04,
         "kind": "money"
       },
       "dout": {
-        "v": 6684.98,
+        "v": 6690.67,
         "kind": "money"
       },
       "stock_in": {
-        "v": 3260.26,
+        "v": 3263.03,
         "kind": "money"
       },
       "earn30": {
-        "v": 241.87,
+        "v": 229.49,
         "kind": "money"
       },
       "earn_apr": {
-        "v": 3.54,
+        "v": 3.38,
         "kind": "ratio"
       },
       "real_crypto": {
-        "v": -18.25,
+        "v": -18.27,
         "kind": "signed"
       },
       "real_trad": {
-        "v": -23.99,
+        "v": -24.71,
         "kind": "signed"
       },
       "flow_date": {
@@ -7262,35 +7277,35 @@
         "kind": "usdt"
       },
       "earn_today": {
-        "v": 0.015616999999999999,
+        "v": 0.411802,
         "kind": "usdt"
       },
       "earn30_usdt": {
-        "v": 36.24116,
+        "v": 34.356141,
         "kind": "usdt"
       },
       "earn_cnt": {
-        "v": 2,
+        "v": 1,
         "kind": "int"
       },
       "crypto_day_pct": {
-        "v": 3.62,
+        "v": -1.2,
         "kind": "pct"
       },
       "pnl_crypto_pct": {
-        "v": -31.57,
+        "v": -32.37,
         "kind": "pct"
       },
       "pnl_trad_pct": {
-        "v": -4.16,
+        "v": -4.43,
         "kind": "pct"
       },
       "crypto_account": {
-        "v": 79697.48,
+        "v": 79147.92,
         "kind": "money"
       },
       "stable_cash": {
-        "v": 26750.84,
+        "v": 26773.6,
         "kind": "money"
       },
       "alipay": {
@@ -7298,7 +7313,7 @@
         "kind": "money"
       },
       "range_days": {
-        "v": 26,
+        "v": 27,
         "kind": "int"
       },
       "sold_cnt": {
@@ -7310,27 +7325,27 @@
         "kind": "int"
       },
       "val_bgb": {
-        "v": 65.14,
+        "v": 65.26,
         "kind": "money"
       },
       "share_stable_in_cash": {
-        "v": 88.09227433608501,
+        "v": 88.10119251322821,
         "kind": "ratio"
       },
       "share_fiat_in_cash": {
-        "v": 11.90772566391498,
+        "v": 11.89880748677179,
         "kind": "ratio"
       },
       "trad_cost": {
-        "v": 2432.08,
+        "v": 2434.14,
         "kind": "money"
       },
       "trad_cost_gap": {
-        "v": -77.19999999999982,
+        "v": -83.11999999999989,
         "kind": "signed"
       },
       "crypto_cost_base": {
-        "v": 79697.48,
+        "v": 79147.92,
         "kind": "money"
       },
       "item_count": {
@@ -7338,7 +7353,7 @@
         "kind": "int"
       },
       "btc_share_total": {
-        "v": 40.63539911351169,
+        "v": 40.896651046220555,
         "kind": "ratio"
       },
       "trade_cnt": {
@@ -7354,16 +7369,20 @@
         "kind": "int"
       },
       "earn30_cnt": {
-        "v": 103,
+        "v": 100,
         "kind": "int"
+      },
+      "day_abs": {
+        "v": 644.83,
+        "kind": "abs"
       }
     },
-    "day_change_cny": 1709.59,
-    "day_change_pct": 2.04,
+    "day_change_cny": -644.83,
+    "day_change_pct": -0.75,
     "source": "rules",
     "facts": [
       "总资产 {total}，今日 {day}（{pct}）",
-      "今日单日贡献：BTC {up1}；拖累：QQQI {down1}、VOO {down2}",
+      "今日单日贡献：无正贡献标的；拖累：SOL {down1}",
       "传统日变动 {trad_day}，加密日变动 {crypto_day}，加密日涨幅 {crypto_day_pct}",
       "累计总盈亏 {pnl_total}（{pnl_pct}），其中加密 {pnl_crypto}（{pnl_crypto_pct}）、传统 {pnl_trad}（{pnl_trad_pct}）",
       "近 {range_days} 日累计 {range_chg}（{range_pct}），最佳 12-06（{best_day}）、最差 12-05（{worst_day}）",
@@ -7371,7 +7390,7 @@
       "加密内部：BTC {val_btc}（{share_btc}）、SOL {val_sol}（{share_sol}）、BGB {val_bgb}",
       "净入金总额 {net_total}，加密账户口径 {net_crypto}，划入美股 {stock_in}（内部划转）",
       "最近一次链上出金 {flow_date}，{dout_usdt} USDT（约 {dout}）；本期新增链上充值/提现为 0",
-      "理财：今日派息 {earn_today} USDT（BTC、USDGO，{earn_cnt} 笔），近 30 日 {earn30_usdt} USDT（约 {earn30}），折年化 {earn_apr}",
+      "理财：今日派息 {earn_today} USDT（USDGO，{earn_cnt} 笔），近 30 日 {earn30_usdt} USDT（约 {earn30}），折年化 {earn_apr}",
       "已实现盈亏 {real_total}，卖出 {sold_cnt} 笔",
       "支付宝现金 {alipay}；持仓份额已 {shares_age} 天未更新",
       "持仓标的共 {item_count} 个；现金构成里稳定币占 {share_stable_in_cash}、支付宝现金占 {share_fiat_in_cash}",
