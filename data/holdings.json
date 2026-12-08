@@ -2,7 +2,7 @@
   "meta": {
     "version": "1.9.2",
     "base_currency": "CNY",
-    "updated_at": "2026-12-07T15:25:31+08:00",
+    "updated_at": "2026-12-08T22:39:42+08:00",
     "_comment": "本文件是全维度资产统计的唯一份额来源：只需要维护每个传统标的的 shares（持有份额）与 cost_price（每份持仓成本价，按该标的币种计价），价格与市值、盈亏全部由后台 build.py 抓取并计算。"
   },
   "fx": {
@@ -20,7 +20,7 @@
         "coin": "SOL",
         "amount": 44.25442128,
         "merge": true,
-        "skip_if_api_ge": 44.0,
+        "skip_if_api_ge": 44,
         "note": "BGSOL 赎回 44.10242128 SOL + 原现货 0.152 SOL，合计 44.25442128 已转入理财；理财接口暂未读出，按 2026-12-07 16:57 流水手工补登，接口读到 SOL 后删除"
       }
     ],
@@ -78,6 +78,17 @@
       "cost_price": 68.192,
       "note": "",
       "added_at": "2026-11-12"
+    },
+    {
+      "id": "MSTR",
+      "name": "微策略",
+      "symbol": "MSTR",
+      "currency": "USD",
+      "asset_class": "美股",
+      "shares": 40.6576,
+      "cost_price": 65.061,
+      "added_at": "2026-12-08",
+      "note": ""
     }
   ],
   "cash_accounts": [
@@ -91,7 +102,7 @@
       "id": "us_stock",
       "name": "美股账户现金",
       "currency": "USD",
-      "amount_usd": 0
+      "amount_usd": 0.37
     }
   ],
   "poolx": [],
