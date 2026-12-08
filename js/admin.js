@@ -6,7 +6,6 @@
     holdings: null,
     dashboard: null,
     serverMode: false,
-    importRows: null,
     dirty: false,
   };
 
@@ -702,151 +701,6 @@
     });
   }
 
-  // ---------- 上传解析 ----------
-  function findHeaderRow(rows) {
-    for (var i = 0; i < Math.min(rows.length, 10); i++) {
-      var row = rows[i] || [];
-      var text = row.map(function (c) { return String(c || ""); }).join("|");
-      if (/持有数量|持有份额|份额|数量|持仓/.test(text) &&
-          /项目|名称|代码|标的/.test(text)) {
-        return i;
-      }
-    }
-    return -1;
-  }
-
-  function pickCol(header, patterns) {
-    for (var i = 0; i < header.length; i++) {
-      var h = String(header[i] || "");
-      for (var j = 0; j < patterns.length; j++) {
-        if (h.indexOf(patterns[j]) !== -1) return i;
-      }
-    }
-    return -1;
-  }
-
-  function toNum(v) {
-    var n = parseFloat(String(v === undefined || v === null ? "" : v)
-      .replace(/[,\s￥$%]/g, ""));
-    return isNaN(n) ? null : n;
-  }
-
-  function parseSheet(rows) {
-    var hi = findHeaderRow(rows);
-    if (hi < 0) return null;
-    var header = rows[hi];
-    var nameCol = pickCol(header, ["项目名称", "名称", "标的", "项目"]);
-    var codeCol = pickCol(header, ["代码", "symbol", "代码/代码"]);
-    var sharesCol = pickCol(header, ["持有数量", "持有份额", "份额", "数量", "持仓"]);
-    // 成本：优先「成本价/买入均价」，其次用「累计投入成本 / 成本总价 ÷ 份额」推导
-    var costCol = pickCol(header, ["成本价", "买入均价"]);
-    var totalCostCol = -1;
-    if (costCol < 0) {
-      totalCostCol = pickCol(header, ["累计投入成本", "成本总价", "投入成本", "持仓成本"]);
-    }
-    if (sharesCol < 0) return null;
-
-    var out = [];
-    for (var i = hi + 1; i < rows.length; i++) {
-      var row = rows[i] || [];
-      var name = nameCol >= 0 ? String(row[nameCol] || "").trim() : "";
-      var code = codeCol >= 0 ? String(row[codeCol] || "").trim().toUpperCase() : "";
-      var shares = toNum(row[sharesCol]);
-      if (!name && !code) continue;
-      var cost = costCol >= 0 ? toNum(row[costCol]) : null;
-      if (cost === null && totalCostCol >= 0 && shares) {
-        var total = toNum(row[totalCostCol]);
-        if (total !== null && total > 0) cost = total / shares;
-      }
-      out.push({ name: name, code: code, shares: shares, cost: cost });
-    }
-    return out;
-  }
-
-  function matchRow(r) {
-    var list = state.holdings.traditional || [];
-    for (var i = 0; i < list.length; i++) {
-      if (r.code && String(list[i].symbol).toUpperCase() === r.code) return list[i];
-      if (r.code && String(list[i].id).toUpperCase() === r.code) return list[i];
-    }
-    for (var k = 0; k < list.length; k++) {
-      if (r.name && list[k].name && (list[k].name.indexOf(r.name) !== -1 || r.name.indexOf(list[k].name) !== -1)) {
-        return list[k];
-      }
-    }
-    return null;
-  }
-
-  function handleFile(file) {
-    if (!file) return;
-    if (!window.XLSX) {
-      toast("表格解析库未加载，请用 CSV 或稍后重试");
-      return;
-    }
-    var reader = new FileReader();
-    reader.onload = function (e) {
-      try {
-        var wb = XLSX.read(e.target.result, { type: "array" });
-        var sheet = wb.Sheets[wb.SheetNames[0]];
-        var rows = XLSX.utils.sheet_to_json(sheet, { header: 1, raw: true, defval: "" });
-        var parsed = parseSheet(rows);
-        if (!parsed || !parsed.length) {
-          toast("没找到「持有数量」相关列，请检查表头");
-          return;
-        }
-        state.importRows = parsed.map(function (r) {
-          var hit = matchRow(r);
-          return { row: r, hit: hit };
-        });
-        renderImport();
-      } catch (err) {
-        toast("解析失败：" + err.message);
-      }
-    };
-    reader.readAsArrayBuffer(file);
-  }
-
-  function renderImport() {
-    var box = $("import-result");
-    box.hidden = false;
-    var matched = state.importRows.filter(function (x) { return x.hit && x.row.shares !== null; });
-    var unmatched = state.importRows.filter(function (x) { return !x.hit; });
-
-    box.innerHTML =
-      "<h3>解析结果：" + state.importRows.length + " 行，可匹配 " + matched.length + " 个标的</h3>" +
-      '<table class="import-table"><thead><tr><th>表格行</th><th>匹配标的</th><th>代码</th><th class="num">新份额</th><th class="num">成本价</th><th>状态</th></tr></thead><tbody>' +
-      state.importRows.map(function (x) {
-        var st = !x.hit ? '<span class="import-msg warn">未匹配</span>'
-          : x.row.shares === null ? '<span class="import-msg warn">无份额值</span>'
-            : '<span class="import-msg ok">将更新</span>';
-        return "<tr><td>" + esc(x.row.name || "—") + "</td><td>" +
-          esc(x.hit ? x.hit.name : "—") + "</td><td>" + esc(x.row.code || "—") + "</td>" +
-          '<td class="num">' + (x.row.shares === null ? "—" : num(x.row.shares, 4)) + "</td>" +
-          '<td class="num">' + (x.row.cost === null || x.row.cost === undefined ? "—" : num(x.row.cost, 4)) + "</td>" +
-          "<td>" + st + "</td></tr>";
-      }).join("") + "</tbody></table>" +
-      '<div class="import-actions">' +
-      '<button class="btn primary" id="btn-apply-import" type="button">应用 ' + matched.length + " 项</button>" +
-      '<button class="btn" id="btn-cancel-import" type="button">取消</button>' +
-      (unmatched.length ? '<span class="import-msg warn">' + unmatched.length + " 行未匹配，可在下方新增标的或手动填写</span>" : "") +
-      "</div>";
-
-    $("btn-cancel-import").onclick = function () { box.hidden = true; state.importRows = null; };
-    $("btn-apply-import").onclick = function () {
-      matched.forEach(function (x) {
-        x.hit.shares = x.row.shares;
-        if (x.row.cost !== null && x.row.cost !== undefined && x.row.cost >= 0) {
-          x.hit.cost_price = x.row.cost;
-        }
-      });
-      markDirty();
-      renderTable();
-      box.hidden = true;
-      state.importRows = null;
-      toast("已应用 " + matched.length + " 个标的的份额，记得保存");
-    };
-  }
-
   // ---------- 保存 ----------
   function cstStamp() {
     var d = new Date(Date.now() + 8 * 3600 * 1000);
@@ -1312,31 +1166,7 @@
     };
   }
 
-  function bindUpload() {
-    var zone = $("drop-zone");
-    var input = $("file-input");
-    $("pick-file").onclick = function () { input.click(); };
-    input.onchange = function () { handleFile(input.files[0]); input.value = ""; };
-    ["dragenter", "dragover"].forEach(function (ev) {
-      zone.addEventListener(ev, function (e) {
-        e.preventDefault();
-        zone.classList.add("dragover");
-      });
-    });
-    ["dragleave", "drop"].forEach(function (ev) {
-      zone.addEventListener(ev, function (e) {
-        e.preventDefault();
-        zone.classList.remove("dragover");
-      });
-    });
-    zone.addEventListener("drop", function (e) {
-      var f = e.dataTransfer.files && e.dataTransfer.files[0];
-      if (f) handleFile(f);
-    });
-  }
-
   function init() {
-    bindUpload();
     bindAdd();
     bindCash();
     bindPoolx();

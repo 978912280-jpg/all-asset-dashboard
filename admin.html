@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-page-version="1.9.3">
+<html lang="zh-CN" data-page-version="1.9.4">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -41,9 +41,8 @@
   })();
   </script>
   <link rel="stylesheet" href="css/style.css?v=20261112a">
-  <link rel="stylesheet" href="css/admin.css?v=1.9.3">
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
-  <script src="js/admin.js?v=1.9.3" defer></script>
+  <link rel="stylesheet" href="css/admin.css?v=1.9.4">
+  <script src="js/admin.js?v=1.9.4" defer></script>
   <style>
     /* 传统交易台账：卡片式录入，窄屏不横向滚动 */
     .ledger-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px; }
@@ -88,18 +87,6 @@
   </header>
 
   <main class="container">
-    <section class="card">
-      <div class="card-head">
-        <h2>上传持仓表 / 批量更新份额</h2>
-        <p class="card-desc">支持 .xlsx / .xls / .csv，自动识别「项目名称 / 代码」与「持有数量 / 持有份额」列</p>
-      </div>
-      <div class="upload-zone" id="drop-zone">
-        <input type="file" id="file-input" accept=".xlsx,.xls,.csv" hidden>
-        <p class="upload-title">把持仓表格拖到这里，或<button class="link-btn" id="pick-file" type="button">选择文件</button></p>
-        <p class="upload-hint">表头需包含「项目名称」或「代码」+「持有数量」，可选「成本价 / 累计投入成本」；加密货币无需上传，自动从加密货币仪表台合并</p>
-      <div class="import-result" id="import-result" hidden></div>
-    </section>
-
     <div class="draft-banner" id="draft-banner" hidden>
       <span>检测到 <b id="draft-time">—</b> 尚未写入 GitHub 的修改（可能是刷新前输入的内容）。</span>
       <span class="draft-actions">
