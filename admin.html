@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-page-version="1.9.4">
+<html lang="zh-CN" data-page-version="1.9.5">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -41,8 +41,8 @@
   })();
   </script>
   <link rel="stylesheet" href="css/style.css?v=20261112a">
-  <link rel="stylesheet" href="css/admin.css?v=1.9.4">
-  <script src="js/admin.js?v=1.9.4" defer></script>
+  <link rel="stylesheet" href="css/admin.css?v=1.9.5">
+  <script src="js/admin.js?v=1.9.5" defer></script>
   <style>
     /* 传统交易台账：卡片式录入，窄屏不横向滚动 */
     .ledger-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px; }
@@ -78,6 +78,7 @@
       <div class="topbar-meta">
         <span class="meta-line">
           <button class="link-btn" id="btn-back-dash" type="button">← 返回资产仪表台</button>
+          <button class="theme-btn" id="btn-currency" type="button" title="切换货币单位（人民币 / 美元）"><span class="t-ico" id="cur-ico">¥</span><span id="cur-label">人民币</span></button>
           <button class="link-btn" id="btn-rebuild" type="button">立即抓取最新数据</button>
         </span>
         <span class="meta-item" id="mode-badge">—</span>
@@ -114,8 +115,8 @@
               <th class="num">持有份额</th>
               <th class="num">成本价</th>
               <th class="num">当前价格</th>
-              <th class="num">市值 (CNY)</th>
-              <th class="num">浮动盈亏</th>
+              <th class="num" id="th-market-value">市值 (CNY)</th>
+              <th class="num" id="th-pnl">浮动盈亏 (CNY)</th>
               <th></th>
             </tr>
           </thead>

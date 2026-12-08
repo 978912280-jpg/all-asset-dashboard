@@ -398,14 +398,18 @@
       var color = colors[g.key] || "#b45309";
       var btc = items.filter(function (i) { return i.group === g.key && i.id === "BTC"; })[0] || {};
       var sol = items.filter(function (i) { return i.group === g.key && i.id === "SOL"; })[0] || {};
-      var bv = btc.value_cny || 0, sv = sol.value_cny || 0;
+      var bv = btc.value_cny || 0;
+      var sv = Number(sol.value_cny || 0);
+      if (!(sv > 0)) sv = 0;
       var other = Math.max(0, (g.cny || 0) - bv - sv);
+      var subParts = ['<span>BTC ' + money0(bv) + "</span>"];
+      if (sv > 0) subParts.push("<span>SOL " + money0(sv) + "</span>");
+      subParts.push("<span>小额币种合计 " + money0(other) + "</span>");
       return '<div class="bar-item">' +
         '<div class="bar-line"><span class="name"><i class="dot" style="background:' + color + '"></i>' +
         escapeHtml(g.name) + '</span><span class="bar-num">' + money0(g.cny) + " · " + num(g.weight) + "%</span></div>" +
         '<div class="bar"><i style="width:' + Math.max(0, Math.min(100, g.weight || 0)) + "%;background:" + color + '"></i></div>' +
-        '<div class="bar-sub"><span>BTC ' + money0(bv) + '</span><span>SOL ' + money0(sv) +
-        '</span><span>小额币种合计 ' + money0(other) + "</span></div>" +
+        '<div class="bar-sub">' + subParts.join("") + "</div>" +
         "</div>";
     }
 
@@ -525,9 +529,9 @@
     var solItems = cryptoItems.filter(function (i) { return i.id === "SOL"; });
     var bgsolItems = cryptoItems.filter(function (i) { return i.id === "BGSOL"; });
     var restItems = cryptoItems.filter(function (i) { return ["BTC", "SOL", "BGSOL"].indexOf(i.id) < 0; });
-    if (btcItems.length) slices.push({ label: "BTC", full: "BTC", value: sumBy(btcItems), color: colors.crypto });
-    if (solItems.length) slices.push({ label: "SOL", full: "SOL", value: sumBy(solItems), color: shade(colors.crypto, 0.22) });
-    if (bgsolItems.length) slices.push({ label: "BGSOL", full: "BGSOL（链上精选质押 SOL）", value: sumBy(bgsolItems), color: shade(colors.crypto, 0.32) });
+    if (btcItems.length && sumBy(btcItems) > 0) slices.push({ label: "BTC", full: "BTC", value: sumBy(btcItems), color: colors.crypto });
+    if (solItems.length && sumBy(solItems) > 0) slices.push({ label: "SOL", full: "SOL", value: sumBy(solItems), color: shade(colors.crypto, 0.22) });
+    if (bgsolItems.length && sumBy(bgsolItems) > 0) slices.push({ label: "BGSOL", full: "BGSOL（链上精选质押 SOL）", value: sumBy(bgsolItems), color: shade(colors.crypto, 0.32) });
     if (restItems.length) {
       slices.push({
         label: "其他币种", full: "其他加密货币：" + restItems.map(function (i) { return i.id; }).join("、"),

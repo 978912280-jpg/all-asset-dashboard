@@ -7,6 +7,7 @@
     dashboard: null,
     serverMode: false,
     dirty: false,
+    currency: "CNY",
   };
 
   function $(id) { return document.getElementById(id); }
@@ -23,6 +24,60 @@
     return String(s === null || s === undefined ? "" : s).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
+  }
+
+  // ---------- 货币显示（与首页共用 aad-currency） ----------
+  var CUR_KEY = "aad-currency";
+  function curCode() { return state.currency === "USD" ? "USD" : "CNY"; }
+  function curSym() { return curCode() === "USD" ? "$" : "¥"; }
+  function convCny(v) {
+    if (v === null || v === undefined || isNaN(v)) return null;
+    return curCode() === "USD" ? Number(v) / fxRate() : Number(v);
+  }
+  function moneyCny(v, d) {
+    var x = convCny(v);
+    if (x === null) return "—";
+    return curSym() + num(x, d === undefined ? 2 : d);
+  }
+  function signedMoneyCny(v, d) {
+    var x = convCny(v);
+    if (x === null) return "—";
+    return (x >= 0 ? "+" : "−") + curSym() + num(Math.abs(x), d === undefined ? 2 : d);
+  }
+  function convertNativeToDisplay(v, nativeCur) {
+    var n = Number(v);
+    if (!isFinite(n)) return n;
+    var native = String(nativeCur || "").toUpperCase();
+    if (native === "USD" && curCode() === "CNY") return n * fxRate();
+    if (native === "CNY" && curCode() === "USD") return n / fxRate();
+    return n;
+  }
+  function syncCurrencyButton() {
+    if ($("cur-label")) $("cur-label").textContent = curCode() === "USD" ? "美元" : "人民币";
+    if ($("cur-ico")) $("cur-ico").textContent = curSym();
+    if ($("cur-ico-head")) $("cur-ico-head").textContent = curSym();
+    if ($("th-market-value")) $("th-market-value").textContent = "市值 (" + curCode() + ")";
+    if ($("th-pnl")) $("th-pnl").textContent = "浮动盈亏 (" + curCode() + ")";
+  }
+  function bindCurrency() {
+    try {
+      var saved = localStorage.getItem(CUR_KEY);
+      if (saved === "USD" || saved === "CNY") state.currency = saved;
+    } catch (e) { /* 隐私模式忽略 */ }
+    syncCurrencyButton();
+    function flip() {
+      state.currency = curCode() === "USD" ? "CNY" : "USD";
+      try { localStorage.setItem(CUR_KEY, state.currency); } catch (e) { /* 忽略 */ }
+      syncCurrencyButton();
+      if (!state.holdings) return;
+      renderTable();
+      renderCash();
+      renderLedger();
+    }
+    var btn = $("btn-currency");
+    if (btn) btn.addEventListener("click", flip);
+    var head = $("btn-currency-head");
+    if (head) head.addEventListener("click", flip);
   }
 
   function toast(msg) {
@@ -160,20 +215,24 @@
     var prices = priceMap();
     var fx = fxRate();
     var rows = state.holdings.traditional || [];
+    syncCurrencyButton();
     updatePendingPill();
 
     $("holdings-body").innerHTML = rows.map(function (r, idx) {
       var p = prices[r.id] || {};
       var shares = Number(r.shares) || 0;
       var costPrice = Number(r.cost_price) || 0;
-      var cur = r.currency === "USD" ? fx : 1;
-      var costCny = shares && costPrice ? shares * costPrice * cur : null;
+      var nativeToCny = r.currency === "USD" ? fx : 1;
+      var costCny = shares && costPrice ? shares * costPrice * nativeToCny : null;
       var valueCny = p.value_cny === undefined ? null : p.value_cny;
       var pnl = (costCny !== null && valueCny !== null) ? valueCny - costCny : null;
       var pnlCls = pnl === null ? "muted" : (pnl >= 0 ? "pos" : "neg");
       var pnlTxt = pnl === null ? '<span class="muted">—</span>'
-        : '<span class="' + pnlCls + '">' + (pnl >= 0 ? "+" : "") + num(pnl) +
+        : '<span class="' + pnlCls + '">' + signedMoneyCny(pnl, 2) +
           '<div class="sub ' + pnlCls + '">' + (costCny ? (pnl / costCny * 100).toFixed(2) + "%" : "—") + "</div></span>";
+      var priceTxt = p.price === null || p.price === undefined
+        ? "—"
+        : (p.currency === "USD" ? "$" : "¥") + num(p.price, p.price < 10 ? 4 : 2);
       return "<tr>" +
         '<td class="name-cell"><div class="nm">' + esc(r.name) + "</div>" +
         (r.note ? '<div class="sub">' + esc(r.note) + "</div>" : "") + "</td>" +
@@ -184,8 +243,8 @@
         '" data-field="shares" value="' + shares + '" aria-label="持有份额"></td>' +
         '<td class="num"><input type="number" step="0.0001" min="0" data-idx="' + idx +
         '" data-field="cost_price" value="' + costPrice + '" aria-label="成本价"></td>' +
-        '<td class="num">' + (p.price === null || p.price === undefined ? "—" : num(p.price, p.price < 10 ? 4 : 2)) + "</td>" +
-        '<td class="num">' + (valueCny === null ? "—" : num(valueCny)) + "</td>" +
+        '<td class="num">' + priceTxt + "</td>" +
+        '<td class="num">' + (valueCny === null ? "—" : moneyCny(valueCny, 2)) + "</td>" +
         '<td class="num">' + pnlTxt + "</td>" +
         '<td><button class="row-del" data-del="' + idx + '" type="button">删除</button></td>' +
         "</tr>";
@@ -256,13 +315,22 @@
   }
 
   function renderCash() {
-    [["alipay", "alipay-amount", "alipay-pill", "¥"],
-     ["us_stock", "usd-cash-amount", "usd-cash-pill", "$"]].forEach(function (t) {
+    [["alipay", "alipay-amount", "alipay-pill", "CNY", "¥"],
+     ["us_stock", "usd-cash-amount", "usd-cash-pill", "USD", "$"]].forEach(function (t) {
       var v = cashVal(t[0]);
       var inp = $(t[1]);
       if (inp && document.activeElement !== inp) inp.value = v ? String(v) : "";
       var pill = $(t[2]);
-      if (pill) pill.textContent = v > 0 ? "当前 " + t[3] + num(v, 2) : "未填写则不计入现金";
+      if (!pill) return;
+      if (!(v > 0)) {
+        pill.textContent = "未填写则不计入现金";
+        return;
+      }
+      var text = "当前 " + t[4] + num(v, 2);
+      if ((t[3] === "CNY" && curCode() === "USD") || (t[3] === "USD" && curCode() === "CNY")) {
+        text += "（≈" + curSym() + num(convertNativeToDisplay(v, t[3]), 2) + "）";
+      }
+      pill.textContent = text;
     });
   }
 
@@ -348,6 +416,10 @@
     return (ledgerCur(r) === "CNY" ? "¥" : "$") + num(Math.abs(v), 2);
   }
 
+  function ledgerDisplayMoney(r, v) {
+    return curSym() + num(convertNativeToDisplay(v, ledgerCur(r)), 2);
+  }
+
   function ledgerFormHtml(r, idx) {
     var calc = (Number(r.shares) || 0) * (Number(r.price) || 0);
     var cp = tradCost(r.id);
@@ -388,18 +460,26 @@
         var r = x.r;
         var pnl = ledgerRowPnl(r);
         var amt = Number(r.amount) || (Number(r.shares) || 0) * (Number(r.price) || 0);
+        var nativeCur = ledgerCur(r);
+        var converted = nativeCur !== curCode();
+        var amtText = ledgerMoney(r, amt);
+        if (converted) amtText += "（≈" + ledgerDisplayMoney(r, amt) + "）";
+        var pnlDisp = convertNativeToDisplay(pnl, nativeCur);
+        var pnlText = ledgerCost(r) > 0
+          ? '<span class="li-pnl ' + (pnl >= 0 ? "pos" : "neg") + '">' +
+            (pnlDisp >= 0 ? "+" : "−") + curSym() + num(Math.abs(pnlDisp), 2) + "</span>" +
+            (converted ? '<div class="li-sub">原币 ' + (pnl >= 0 ? "+" : "−") + ledgerMoney(r, pnl) + "</div>" : "")
+          : '<span class="li-pnl muted">成本待填</span>';
         return '<div class="ledger-item">' +
           '<div class="li-main">' +
           '<div class="li-top"><span class="li-id">' + esc(r.id || "") + "</span>" +
           '<span class="li-date">' + esc(r.date || "—") + "</span></div>" +
           '<div class="li-sub">' + num(Number(r.shares) || 0, 4) + " 份 @ " +
-          ledgerMoney(r, Number(r.price) || 0) + " · 金额 " + ledgerMoney(r, amt) + "</div>" +
+          ledgerMoney(r, Number(r.price) || 0) + " · 金额 " + amtText + "</div>" +
           (r.note ? '<div class="li-sub">' + esc(r.note) + "</div>" : "") +
           "</div>" +
           '<div class="li-right">' +
-          (ledgerCost(r) > 0
-            ? '<span class="li-pnl ' + (pnl >= 0 ? "pos" : "neg") + '">' + (pnl >= 0 ? "+" : "−") + ledgerMoney(r, pnl) + "</span>"
-            : '<span class="li-pnl muted">成本待填</span>') +
+          pnlText +
           '<button class="row-del" data-ledit="' + x.i + '" type="button">编辑</button>' +
           "</div></div>";
       }).join("") : "";
@@ -413,10 +493,13 @@
     if (!hint) return;
     var rows = ledgerRows();
     var done = rows.filter(function (r) { return r.confirmed; });
-    var realized = done.reduce(function (a, r) { return a + ledgerRowPnl(r); }, 0);
+    var realized = done.reduce(function (a, r) {
+      return a + convertNativeToDisplay(ledgerRowPnl(r), ledgerCur(r));
+    }, 0);
     var pending = rows.length - done.length;
     hint.textContent = rows.length
-      ? done.length + " 笔已登记 · 已实现合计 " + (realized >= 0 ? "+" : "−") + num(Math.abs(realized), 2) + "（原币）"
+      ? done.length + " 笔已登记 · 已实现合计 " + (realized >= 0 ? "+" : "−") + curSym() + num(Math.abs(realized), 2) +
+        "（" + curCode() + "，按当日汇率折算）"
         + (pending ? " · " + pending + " 笔待确认（不计入）" : "")
       : "未登记时传统只算未实现盈亏";
   }
@@ -863,7 +946,12 @@
   function refreshDashboard() {
     return fetch("data/dashboard.json?t=" + Date.now())
       .then(function (r) { return r.json(); })
-      .then(function (d) { state.dashboard = d; renderTable(); });
+      .then(function (d) {
+          state.dashboard = d;
+          renderTable();
+          renderCash();
+          renderLedger();
+        });
   }
 
   function pollBuild(sinceMs, ui) {
@@ -1039,7 +1127,12 @@
           toast("已保存并重建：" + (res.body.message || "OK"));
           return fetch("data/dashboard.json?t=" + Date.now())
             .then(function (r) { return r.json(); })
-            .then(function (d) { state.dashboard = d; renderTable(); });
+            .then(function (d) {
+          state.dashboard = d;
+          renderTable();
+          renderCash();
+          renderLedger();
+        });
         })
         .catch(function (e) { toast("保存失败：" + e.message); })
         .then(function () {
@@ -1160,7 +1253,12 @@
           toast("已重建：" + (j.message || ""));
           return fetch("data/dashboard.json?t=" + Date.now())
             .then(function (r) { return r.json(); })
-            .then(function (d) { state.dashboard = d; renderTable(); });
+            .then(function (d) {
+          state.dashboard = d;
+          renderTable();
+          renderCash();
+          renderLedger();
+        });
         })
         .catch(function (e) { toast("重建失败：" + e.message); });
     };
@@ -1170,6 +1268,7 @@
     bindAdd();
     bindCash();
     bindPoolx();
+    bindCurrency();
     bindButtons();
     ghLoad();
     loadAll().catch(function (e) { toast("加载失败：" + e.message); });
