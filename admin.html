@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-page-version="1.9.2">
+<html lang="zh-CN" data-page-version="1.9.3">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -41,9 +41,9 @@
   })();
   </script>
   <link rel="stylesheet" href="css/style.css?v=20261112a">
-  <link rel="stylesheet" href="css/admin.css?v=1.9.2">
+  <link rel="stylesheet" href="css/admin.css?v=1.9.3">
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
-  <script src="js/admin.js?v=1.9.2" defer></script>
+  <script src="js/admin.js?v=1.9.3" defer></script>
   <style>
     /* 传统交易台账：卡片式录入，窄屏不横向滚动 */
     .ledger-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px; }
@@ -226,7 +226,8 @@
         <label>仓库<input id="gh-repo" placeholder="owner/repo" value="978912280-jpg/all-asset-dashboard"></label>
         <label>分支<input id="gh-branch" value="main"></label>
         <label class="wide">Token（Fine-grained，仅本仓库 Contents + Actions 读写）
-          <input id="gh-token" type="password" placeholder="github_pat_… / ghp_…" autocomplete="off"></label>
+          <input id="gh-token" type="password" placeholder="github_pat_… / ghp_…" autocomplete="off"
+                 autocapitalize="off" autocorrect="off" spellcheck="false"></label>
         <label class="remember"><input id="gh-remember" type="checkbox"> 记住到本机浏览器</label>
         <div class="gh-actions">
           <button class="btn" id="btn-gh-test" type="button">测试连接</button>
@@ -239,6 +240,15 @@
         权限选 <code>Contents: Read and write</code> 与 <code>Actions: Read and write</code>。
         Token 只保存在你本机浏览器（勾选“记住”时），不写入仓库、不上传到任何第三方；公用电脑请勿勾选。
       </p>
+      <details class="gh-help" style="margin-top:10px;font-size:12.5px;color:var(--muted,#6b7280)">
+        <summary style="cursor:pointer;font-weight:600">提示 Bad credentials / 401 怎么办？</summary>
+        <ol style="margin:8px 0 0;padding-left:20px;line-height:1.7">
+          <li>到 GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens 重新生成 Token；旧 Token 过期、撤销或复制不完整都会返回 Bad credentials。</li>
+          <li>Repository access 只选择 <code>978912280-jpg/all-asset-dashboard</code>；Permissions 至少授予 <code>Contents: Read and write</code> 与 <code>Actions: Read and write</code>。</li>
+          <li>粘贴时直接粘贴 Token 本体，不要带 <code>Bearer </code> 前缀、空格或换行；页面会自动清理误带的空白和前缀。</li>
+          <li>不要把 Token 发到聊天、截图或仓库文件中；它只应输入在本后台页面。</li>
+        </ol>
+      </details>
     </section>
 
     <section class="card">

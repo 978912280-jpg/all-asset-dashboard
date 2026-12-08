@@ -903,10 +903,32 @@
     syncGhUi();
   }
 
+  function normalizeGhToken(raw) {
+    var t = String(raw || "").trim();
+    // 兼容误粘贴成 “Bearer github_pat_...” 或从聊天/文档带入空白的情况
+    t = t.replace(/^Bearer\s+/i, "").replace(/\s+/g, "");
+    return t;
+  }
+
+  function ghApiError(res, fallback) {
+    var apiMsg = (res.body && res.body.message) || fallback || "请检查 Token 权限与仓库名";
+    if (res.status === 401) {
+      return new Error("GitHub 拒绝 Token（401 Bad credentials）：Token 已过期/撤销、复制不完整，或粘贴时带了空格/前缀。请重新生成 Token；不要把 Token 发到聊天里。");
+    }
+    if (res.status === 403) {
+      return new Error("GitHub 拒绝访问（403）：Token 可能有效，但缺少本仓库 Contents/Actions 权限，或触发了 API 限流。Fine-grained Token 需授权本仓库并勾选 Contents、Actions 读写。");
+    }
+    if (res.status === 404) {
+      return new Error("仓库不存在或 Token 无权访问（404）：请检查 owner/repo，并确认 Fine-grained Token 已授权该仓库。");
+    }
+    return new Error("HTTP " + res.status + " · " + apiMsg);
+  }
+
   function readGhForm() {
     gh.repo = ($("gh-repo").value || "").trim() || gh.repo;
     gh.branch = ($("gh-branch").value || "").trim() || "main";
-    gh.token = ($("gh-token").value || "").trim();
+    gh.token = normalizeGhToken($("gh-token").value);
+    if ($("gh-token").value !== gh.token) $("gh-token").value = gh.token;
     try {
       if ($("gh-remember").checked && gh.token) {
         localStorage.setItem(GH_KEY, JSON.stringify({ token: gh.token, repo: gh.repo, branch: gh.branch }));
@@ -1092,8 +1114,7 @@
       .then(function (res) {
         if (res.status === 409) return ghPutHoldings(payload()); // sha 冲突时重取一次
         if (!res.ok) {
-          throw new Error("提交失败（HTTP " + res.status + "）：" +
-            ((res.body && res.body.message) || "请检查 Token 权限"));
+          throw new Error("提交失败：" + ghApiError(res, "请检查 Token 权限").message);
         }
         return res;
       })
@@ -1109,6 +1130,8 @@
           ghMsg("✅ 已触发 Actions 构建，正在等待（约 1 分钟）…", "ok");
           setSaveBusy(true, "构建中…");
           pollBuild(dispatchAt, { btn: "btn-save", prefix: "构建中…", restore: "保存并计算" });
+        } else if (res.status === 401) {
+          throw new Error("触发构建失败：" + ghApiError(res, "Token 无效或已过期").message);
         } else if (res.status === 403 || res.status === 404) {
           ghMsg("⚠ 份额已提交，但触发构建失败（HTTP " + res.status +
             "）：Token 缺少 Actions: Read and write 权限。可等每日定时构建生效。", "warn");
@@ -1132,10 +1155,7 @@
     ghMsg("正在验证连接…", "");
     ghFetch("/repos/" + gh.repo)
       .then(function (res) {
-        if (!res.ok) {
-          throw new Error("HTTP " + res.status + " · " +
-            ((res.body && res.body.message) || "请检查仓库名 / Token 权限"));
-        }
+        if (!res.ok) throw ghApiError(res, "请检查仓库名 / Token 权限");
         return ghFetch("/repos/" + gh.repo + "/actions/workflows").then(function (w) {
           ghMsg("已连接 " + (res.body.full_name || gh.repo) +
             "（默认分支 " + (res.body.default_branch || "") + "）· " +
