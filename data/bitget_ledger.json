@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-09T23:47:34+08:00",
+  "updated_at": "2026-12-10T00:05:32+08:00",
   "since": "2026-11-13 12:00",
   "fills": 50,
   "cost_total_usdt": {
@@ -112,6 +112,24 @@
       "pnl_usdt": 0.0
     }
   ],
-  "contract_closes": [],
+  "contract_closes": [
+    {
+      "date": "2026-12-09 22:39",
+      "symbol": "BTCUSD_CM",
+      "coin": "BTC",
+      "side": "short",
+      "contracts": 1001.0,
+      "open_price": 47394.1,
+      "close_price": 49999.9,
+      "margin": null,
+      "pnl_native": -0.00113458,
+      "trading_pnl_native": -0.00110073,
+      "funding_native": -9.15e-06,
+      "open_fee_native": -1.267e-05,
+      "close_fee_native": -1.201e-05,
+      "ref": "1513800549665624065",
+      "source": "history-position"
+    }
+  ],
   "source": "bitget_fills"
 }
