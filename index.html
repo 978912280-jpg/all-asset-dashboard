@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-page-version="1.9.6">
+<html lang="zh-CN" data-page-version="1.9.7">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -38,10 +38,10 @@
     window.__applyTheme = apply;
   })();
   </script>
-  <link rel="stylesheet" href="css/style.css?v=1.9.6">
+  <link rel="stylesheet" href="css/style.css?v=1.9.7">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%231f2329'/%3E%3Cpath d='M5 17 L10 11 L13 14 L18 7' stroke='%23fff' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <script src="https://fastly.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js" defer></script>
-  <script src="js/app.js?v=1.9.6" defer></script>
+  <script src="js/app.js?v=1.9.7" defer></script>
 </head>
 <body class="locked">
   <div class="pin-lock" id="pin-lock" hidden>
@@ -274,6 +274,7 @@
                   <h2>已实现盈亏</h2>
                   <p class="card-desc">总盈亏 = 未实现盈亏 + 已实现盈亏。以下按加密、合约与传统分块；合约平仓仅归档展示，不重复计入总盈亏。</p>
                 </div>
+                <h3 class="ra-title">已实现盈亏汇总</h3>
                 <div class="realized-kpis" id="realized-kpis"></div>
 
                 <h3 class="ra-title">加密货币</h3>
@@ -303,7 +304,7 @@
                         <th>状态</th>
                         <th class="num">数量 / 开→平</th>
                         <th class="num">合约净盈亏</th>
-                        <th class="num">折合 CNY</th>
+                        <th class="num">折合价值</th>
                         <th>说明</th>
                       </tr>
                     </thead>
