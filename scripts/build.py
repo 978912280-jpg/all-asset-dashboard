@@ -33,7 +33,7 @@ import sources  # noqa: E402
 CST = timezone(timedelta(hours=8))
 # 页面版本（同时作为缓存键）：与 holdings.json 的 meta.version 保持一致。
 # 发布规则：每次上线改动 +0.0.1；分位到 10 进 1（1.0.9 → 1.1.0）。
-PAGE_VERSION = "1.9.5"
+PAGE_VERSION = "1.9.6"
 PAGE_DATE = ""  # 留空则使用构建当天日期，避免版本括号里的日期长期不变
 TRADITIONAL_GROUP = "traditional"
 CRYPTO_GROUP = "crypto"
@@ -1748,12 +1748,33 @@ def main():
     futures_detail = []
     for c in (contract_closes if cost_map else []):
         coin = str(c.get("coin") or "BTC").upper()
-        try:
-            pnl_usdt = r2(float(c.get("pnl_native") or 0) * btc_price_now, 4)
-        except (TypeError, ValueError):
-            pnl_usdt = 0.0
         pnl_native = float(c.get("pnl_native") or 0)
+        if coin == "BTC":
+            try:
+                pnl_usdt = r2(pnl_native * btc_price_now, 4)
+            except (TypeError, ValueError):
+                pnl_usdt = 0.0
+        else:
+            pnl_usdt = 0.0
         margin_native = float(c.get("margin") or 0)
+        contracts = c.get("contracts")
+        open_price = c.get("open_price")
+        close_price = c.get("close_price")
+        contracts_txt = "—" if contracts is None else "%g" % float(contracts)
+        open_price_txt = "—"
+        close_price_txt = "—"
+        try:
+            if open_price is not None:
+                open_price_txt = "%.2f" % float(open_price)
+        except (TypeError, ValueError):
+            pass
+        try:
+            if close_price is not None:
+                close_price_txt = "%.2f" % float(close_price)
+        except (TypeError, ValueError):
+            pass
+        side_cn = {"long": "多", "short": "空"}.get(str(c.get("side") or "").lower(), "")
+        side_txt = ("%s单" % side_cn) if side_cn else "合约"
         futures_detail.append({
             "date": c.get("date") or "",
             "symbol": c.get("symbol") or "合约",
@@ -1761,12 +1782,21 @@ def main():
             "side": c.get("side") or "",
             "status": "已平仓",
             "margin": r2(margin_native, 8),
+            "contracts": r2(float(contracts), 8) if contracts is not None else None,
+            "open_price": r2(float(open_price), 8) if open_price is not None else None,
+            "close_price": r2(float(close_price), 8) if close_price is not None else None,
             "pnl_native": r2(pnl_native, 10),
             "pnl_usdt": pnl_usdt,
             "pnl_cny": r2(pnl_usdt * rate, 2),
+            "trading_pnl_native": c.get("trading_pnl_native"),
+            "funding_native": c.get("funding_native"),
+            "open_fee_native": c.get("open_fee_native"),
+            "close_fee_native": c.get("close_fee_native"),
             "ref": c.get("ref"),
-            "note": "合约平仓：保证金 %.6g %s 已转回现货，盈亏 %+.8g %s；仅归档展示，不计入加密已实现" % (
-                margin_native, coin, pnl_native, coin),
+            "source": c.get("source"),
+            "note": "合约平仓：%s %s %s 张，开仓 %s → 平仓 %s %s；净盈亏 %+.8g %s（含资金费/手续费）；仅归档展示，不计入加密已实现" % (
+                side_txt, c.get("symbol") or "合约", contracts_txt,
+                open_price_txt, close_price_txt, coin, pnl_native, coin),
         })
     if futures_detail:
         print("      合约已实现明细：记录 %d 笔平仓" % len(futures_detail))

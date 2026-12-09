@@ -453,72 +453,94 @@ def merge_fills(api_fills, arch_fills, log=print):
     return merged
 
 
-def fetch_contract_records(key, secret, passphrase, start_ms, log=print):
-    """拉取合约资金流水（COIN-FUTURES），用于还原开/平仓保证金与平仓收益。"""
+def fetch_contract_history(key, secret, passphrase, start_ms, log=print):
+    """拉取币本位合约历史仓位（COIN-FUTURES），用于还原已平仓记录。
+
+    UTA v3 的平仓流水由 FIXED_CLOSE_* 与 MARGIN_BACK 组合表达，旧的
+    MARGIN_CLOSE 配对方式已不适用；history-position 直接返回开平价、
+    cumRealisedPnl、netProfit、资金费和手续费，更适合作为平仓归档数据源。
+    接口单次时间范围最长 30 天，这里按 30 天切片并使用 cursor 翻页。
+    """
     out, cur, now_ms = [], int(start_ms), int(datetime.now(CST).timestamp() * 1000)
     while cur < now_ms:
-        nxt = min(cur + 7 * 86400 * 1000, now_ms)
+        nxt = min(cur + 30 * 86400 * 1000, now_ms)
         cursor, pages = None, 0
         while pages < 20:
-            params = {"category": "COIN-FUTURES", "startTime": str(cur), "endTime": str(nxt), "limit": "100"}
+            params = {
+                "category": "COIN-FUTURES",
+                "startTime": str(cur),
+                "endTime": str(nxt),
+                "limit": "100",
+            }
             if cursor:
                 params["cursor"] = cursor
             try:
-                data = _get("/api/v3/account/financial-records", params, key, secret, passphrase)
+                data = _get("/api/v3/position/history-position", params, key, secret, passphrase)
             except Exception as e:  # noqa: BLE001
-                log("      [warn] 合约流水 %s 段读取失败：%s" % (cur, str(e)[:80]))
+                log("      [warn] 合约历史仓位 %s 段读取失败：%s" % (cur, str(e)[:80]))
                 break
             rows = (data.get("list") if isinstance(data, dict) else None) or []
             if not rows:
                 break
             out.extend(rows)
-            cursor = (data.get("cursor") if isinstance(data, dict) else None) or rows[-1].get("id")
+            cursor = (data.get("cursor") if isinstance(data, dict) else None)
             pages += 1
             if len(rows) < 100 or not cursor:
                 break
         cur = nxt
-    log("    Bitget 合约流水：%d 条" % len(out))
-    return out
+        time.sleep(0.25)
+
+    seen, unique = set(), []
+    for r in sorted(out, key=lambda x: int(x.get("updatedTime") or x.get("createdTime") or 0)):
+        pid = str(r.get("positionId") or "")
+        if pid:
+            if pid in seen:
+                continue
+            seen.add(pid)
+        unique.append(r)
+    log("    Bitget 合约历史平仓：%d 笔" % len(unique))
+    return unique
 
 
-def contract_realized(records, log=print):
-    """按 FIFO 把「开仓保证金」与「平仓归还」配对，还原每笔平仓的币本位盈亏。
+def _contract_num(value):
+    try:
+        return float(value or 0)
+    except (TypeError, ValueError):
+        return 0.0
 
-    开仓 MARGIN_OPEN_*：amount 为负（从现货划出保证金）；
-    平仓 MARGIN_CLOSE_*：amount 为正（保证金 + 盈亏 一起划回现货）。
-    盈亏 = 平仓归还 − 被占用的开仓保证金。
-    """
-    opens, entries = {}, []
-    for r in sorted(records or [], key=lambda x: int(x.get("ts") or 0)):
-        t = str(r.get("type") or "").upper()
-        coin = str(r.get("coin") or "").upper()
-        try:
-            amt = float(r.get("amount") or 0)
-        except (TypeError, ValueError):
+
+def contract_history_entries(rows, log=print):
+    """把 history-position 仓位记录规范成前端合约已实现明细。"""
+    entries = []
+    for r in rows or []:
+        close_ms = int(_contract_num(r.get("updatedTime")) or _contract_num(r.get("createdTime")))
+        close_price = _contract_num(r.get("closePriceAvg"))
+        contracts = _contract_num(r.get("closeTotalPos") or r.get("openTotalPos"))
+        if close_ms <= 0 or close_price <= 0 or contracts <= 0:
             continue
-        sym = str(r.get("symbol") or "") or "合约"
-        if t.startswith("MARGIN_OPEN") and amt < 0:
-            opens.setdefault((sym, coin), []).append({"margin": abs(amt), "ts": int(r.get("ts") or 0)})
-        elif t.startswith("MARGIN_CLOSE") and amt > 0:
-            pool = opens.setdefault((sym, coin), [])
-            used, pnl, left = 0.0, 0.0, amt
-            while pool and left > 1e-12:
-                lot = pool[0]
-                take = min(lot["margin"], left)
-                used += take
-                left -= take
-                lot["margin"] -= take
-                if lot["margin"] <= 1e-12:
-                    pool.pop(0)
-            pnl = round(amt - used, 12)
-            entries.append({
-                "date": datetime.fromtimestamp(int(r.get("ts") or 0) / 1000, CST).strftime("%Y-%m-%d %H:%M"),
-                "symbol": sym, "coin": coin,
-                "margin": round(used, 12), "pnl_native": pnl,
-                "ref": r.get("id"),
-            })
-            log("      合约平仓：%s %s 保证金 %.8g %s，盈亏 %+.8g %s" % (
-                sym, coin, used, coin, pnl, coin))
+        coin = str(r.get("marginCoin") or "").upper() or "BTC"
+        sym = str(r.get("symbol") or "BTCUSD_CM")
+        net_pnl = _contract_num(r.get("netProfit"))
+        entries.append({
+            "date": datetime.fromtimestamp(close_ms / 1000, CST).strftime("%Y-%m-%d %H:%M"),
+            "symbol": sym,
+            "coin": coin,
+            "side": str(r.get("posSide") or "").lower(),
+            "contracts": round(contracts, 8),
+            "open_price": round(_contract_num(r.get("openPriceAvg")), 8),
+            "close_price": round(close_price, 8),
+            # history-position 不直接返回保证金；不使用张数/价格臆造保证金。
+            "margin": None,
+            "pnl_native": round(net_pnl, 12),
+            "trading_pnl_native": round(_contract_num(r.get("cumRealisedPnl")), 12),
+            "funding_native": round(_contract_num(r.get("totalFunding")), 12),
+            "open_fee_native": round(_contract_num(r.get("openFeeTotal")), 12),
+            "close_fee_native": round(_contract_num(r.get("closeFeeTotal")), 12),
+            "ref": str(r.get("positionId") or ""),
+            "source": "history-position",
+        })
+        log("      合约平仓：%s %s %s 张，开仓 %s → 平仓 %s，净盈亏 %+.8g %s" % (
+            sym, coin, entries[-1]["side"], entries[-1]["open_price"], close_price, net_pnl, coin))
     return entries
 
 
@@ -549,10 +571,10 @@ def update(data_path=None, log=print):
     converts = merge_pairs(converts, archive_converts(start_dt, log=log), log=log)
     contract_closes = []
     try:
-        contract_closes = contract_realized(
-            fetch_contract_records(key, secret, passphrase, start_ms, log=log), log=log)
+        contract_closes = contract_history_entries(
+            fetch_contract_history(key, secret, passphrase, start_ms, log=log), log=log)
     except Exception as e:  # noqa: BLE001
-        log("    [warn] 合约平仓流水读取失败：%s" % str(e)[:90])
+        log("    [warn] 合约历史仓位读取失败：%s" % str(e)[:90])
     holdings = {k: float(v) for k, v in (cal.get("calib_shares") or {}).items()}
     for coin, delta in qty.items():
         holdings[coin] = holdings.get(coin, 0.0) + float(delta)

@@ -1321,10 +1321,15 @@
             var fCoin = escapeHtml(r.coin || "BTC");
             var fNote = r.note ? ' title="' + escapeHtml(r.note) + '"' : "";
             var fStatus = '<span class="tag-sm">' + escapeHtml(r.status || "已平仓") + "</span>";
+            var fContracts = (r.contracts === null || r.contracts === undefined)
+              ? "—" : qtyText(r.contracts) + " 张";
+            var fPrices = (r.open_price === null || r.open_price === undefined ||
+              r.close_price === null || r.close_price === undefined)
+              ? "" : '<br><span class="muted">' + num(r.open_price, 2) + " → " + num(r.close_price, 2) + "</span>";
             return "<tr" + fNote + '><td class="col-name">' + escapeHtml(r.date || "—") + "</td>" +
               "<td>" + escapeHtml(r.symbol || "—") + "</td>" +
               "<td>" + fStatus + "</td>" +
-              '<td class="num">' + qtyText(r.margin) + " " + fCoin + "</td>" +
+              '<td class="num">' + fContracts + fPrices + "</td>" +
               '<td class="num ' + cls(r.pnl_cny) + '">' + qtyText(r.pnl_native) + " " + fCoin + "</td>" +
               '<td class="num ' + cls(r.pnl_cny) + '">' + signedMoney(r.pnl_cny, 2) + "</td>" +
               '<td class="muted">' + escapeHtml(r.note || "—") + "</td></tr>";
@@ -1376,7 +1381,24 @@
         " · 汇率 " + num(pb.fx_usdcny, 4) +
         " · 当日浮动收益 = 上一快照份额 ×（现价 − 上一快照价）× 汇率；未实现盈亏 = 现价市值 − 成本";
     }
-    var html = pb.groups.filter(function (g) { return g.key !== "cash"; }).map(function (g) {
+    var sumPnl = totalPnlOf(pb);
+    var s2 = (state.data && state.data.summary) || {};
+    var realC = Number(s2.crypto_realized_cny || 0) + Number(s2.traditional_realized_cny || 0);
+    var grand = sumPnl + realC;
+    var dayTotal = totalDayOf(pb);
+    var kpiCards = [
+      { label: "总资产 (" + curCode() + ")", value: money(s2.total_cny), valueCls: "", sub: "传统 + 加密 + 现金" },
+      { label: "总盈亏", value: signedMoney(grand, 2), valueCls: cls(grand), sub: "总收益率 " + pct(s2.total_pnl_pct) },
+      { label: "当日浮动收益", value: signedMoney(dayTotal, 2), valueCls: cls(dayTotal), sub: "当日收益率 " + pct(s2.day_change_pct) },
+      { label: "未实现盈亏", value: signedMoney(sumPnl, 2), valueCls: cls(sumPnl), sub: "传统 + 加密；合约浮盈已并入 BTC" },
+      { label: "已实现盈亏", value: signedMoney(realC, 2), valueCls: cls(realC), sub: "加密 + 传统；合约平仓仅归档" }
+    ];
+    var kpiHtml = '<div class="kpi-grid pa-kpi-grid">' + kpiCards.map(function (k) {
+      return '<div class="kpi"><div class="kpi-label">' + k.label + "</div>" +
+        '<div class="kpi-value ' + k.valueCls + '">' + k.value + "</div>" +
+        '<div class="kpi-delta">' + k.sub + "</div></div>";
+    }).join("") + "</div>";
+    var html = kpiHtml + pb.groups.filter(function (g) { return g.key !== "cash"; }).map(function (g) {
       var rows = (g.items || []).map(function (i) {
         var diff = (i.price !== null && i.price !== undefined && i.prev_price !== null && i.prev_price !== undefined)
           ? i.price - i.prev_price : null;
@@ -1433,18 +1455,7 @@
         (rows || '<tr><td colspan="10" class="pa-empty">无持仓</td></tr>') +
         "</tbody></table></div>";
     }).join("");
-    var sumPnl = totalPnlOf(pb);
-    var s2 = (state.data && state.data.summary) || {};
-    var realC = Number(s2.crypto_realized_cny || 0) + Number(s2.traditional_realized_cny || 0);
-    var grand = sumPnl + realC;
-    html += '<div class="pa-total">未实现盈亏 <b class="' + cls(sumPnl) + '">' + signedMoney(sumPnl, 2) +
-      "</b> ＋ 已实现盈亏 <b class=\"" + cls(realC) + "\">" + signedMoney(realC, 2) +
-      "</b> ＝ 总盈亏 <b class=\"" + cls(grand) + "\">" + signedMoney(grand, 2) +
-      "</b>" +
-      " · 当日浮动收益 <b class=\"" + cls(totalDayOf(pb)) + "\">" +
-      signedMoney(totalDayOf(pb), 2) + "</b>" +
-      '</div>' +
-      '<div class="pa-basis">合约（币本位永续）的已实现盈亏与未实现盈亏均不计入上面的加总：' +
+    html += '<div class="pa-basis">合约（币本位永续）的已实现盈亏与未实现盈亏均不计入上面的加总：' +
       "浮盈已并入 BTC 权益，平仓收益以返还的 BTC 份额体现，避免重复计算</div>";
     box.innerHTML = html;
   }
