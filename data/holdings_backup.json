@@ -2,7 +2,7 @@
   "meta": {
     "version": "1.9.7",
     "base_currency": "CNY",
-    "updated_at": "2026-12-08T22:39:42+08:00",
+    "updated_at": "2026-12-11T01:00:18+08:00",
     "_comment": "本文件是全维度资产统计的唯一份额来源：只需要维护每个传统标的的 shares（持有份额）与 cost_price（每份持仓成本价，按该标的币种计价），价格与市值、盈亏全部由后台 build.py 抓取并计算。"
   },
   "fx": {
@@ -77,7 +77,7 @@
       "symbol": "MSTR",
       "currency": "USD",
       "asset_class": "美股",
-      "shares": 40.6576,
+      "shares": 0.6576,
       "cost_price": 65.061,
       "added_at": "2026-12-08",
       "note": ""
@@ -94,7 +94,7 @@
       "id": "us_stock",
       "name": "美股账户现金",
       "currency": "USD",
-      "amount_usd": 0.37
+      "amount_usd": 2613
     }
   ],
   "poolx": [],
@@ -170,6 +170,18 @@
       "cost_price": 68.192,
       "currency": "USD",
       "name": "富时发达市场指数"
+    },
+    {
+      "date": "2026-12-11",
+      "id": "MSTR",
+      "shares": 40,
+      "price": 65.32,
+      "amount": "",
+      "note": "",
+      "confirmed": true,
+      "cost_price": 65.061,
+      "currency": "USD",
+      "name": "微策略"
     }
   ],
   "rtokens": {
