@@ -1,28 +1,49 @@
 {
-  "updated_at": "2026-12-11T01:00:43+08:00",
+  "updated_at": "2026-12-11T16:02:59+08:00",
   "source": "bitget_v3_position",
-  "count": 1,
+  "count": 2,
   "items": [
+    {
+      "category": "COIN-FUTURES",
+      "symbol": "BTCUSD_CM",
+      "posSide": "short",
+      "contracts": 953.0,
+      "avg_price": 47678.5997,
+      "mark_price": 46312.8,
+      "margin_coin": "BTC",
+      "margin": 0.02001209,
+      "leverage": 1.0,
+      "margin_mode": "isolated",
+      "unrealized_native": 0.00058946,
+      "liq_price": 0.0,
+      "opened_at": 1796922214799,
+      "cur_realised_native": 0.0,
+      "funding_native": 4.05e-06,
+      "open_fee_native": -3.99e-06,
+      "close_fee_native": 0.0,
+      "realized_native": 6e-08,
+      "break_even_price": 47650.1
+    },
     {
       "category": "COIN-FUTURES",
       "symbol": "BTCUSD_CM",
       "posSide": "long",
       "contracts": 5234.0,
       "avg_price": 52355.1604,
-      "mark_price": 47578.5,
+      "mark_price": 46312.8,
       "margin_coin": "BTC",
-      "margin": 0.1003902,
+      "margin": 0.10036771,
       "leverage": 1.0,
       "margin_mode": "isolated",
-      "unrealized_native": -0.01003662,
-      "liq_price": 26242.9,
+      "unrealized_native": -0.01304306,
+      "liq_price": 26245.9,
       "opened_at": 1795812710444,
       "cur_realised_native": 0.0,
-      "funding_native": 0.00032326,
+      "funding_native": 0.00030077,
       "open_fee_native": -2.788e-05,
       "close_fee_native": 0.0,
-      "realized_native": 0.00029538,
-      "break_even_price": 52232.2
+      "realized_native": 0.00027289,
+      "break_even_price": 52243.9
     }
   ]
 }
