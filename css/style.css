@@ -686,6 +686,37 @@ html[data-theme="dark"] .pin-pad .pin-fn { color: #6b7688; background: transpare
 
 /* ---------- 资金流水 / 已实现盈亏 ---------- */
 .flow-card .card-desc { margin-bottom: 0; }
+.flow-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 12px;
+}
+.flow-summary:empty { display: none; margin: 0; }
+.fs-item {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card-soft, rgba(0, 0, 0, 0.02));
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: var(--text);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.fs-item.total-gold {
+  font-weight: 700;
+  color: var(--gold);
+  border-color: rgba(181, 137, 0, 0.28);
+  background: rgba(181, 137, 0, 0.08);
+}
+.fs-item.total-gold.pos { color: var(--up); border-color: rgba(22, 163, 74, 0.28); background: rgba(22, 163, 74, 0.08); }
+.fs-item.total-gold.neg { color: var(--down); border-color: rgba(220, 38, 38, 0.28); background: rgba(220, 38, 38, 0.08); }
+html[data-theme="dark"] .fs-item.total-gold { border-color: rgba(245, 179, 1, 0.32); background: rgba(245, 179, 1, 0.10); }
+html[data-theme="dark"] .fs-item.total-gold.pos { border-color: rgba(52, 211, 153, 0.32); background: rgba(52, 211, 153, 0.10); }
+html[data-theme="dark"] .fs-item.total-gold.neg { border-color: rgba(248, 113, 113, 0.32); background: rgba(248, 113, 113, 0.10); }
 .flow-table th, .flow-table td { white-space: nowrap; }
 .flow-table td.col-name { font-weight: 500; }
 .flow-table .pos, .flow-table .neg { font-variant-numeric: tabular-nums; }
@@ -701,6 +732,15 @@ html[data-theme="dark"] .pin-pad .pin-fn { color: #6b7688; background: transpare
 @media (max-width: 560px) {
   .flow-filter { width: 100%; justify-content: space-between; }
   .flow-coin-select { flex: 1; max-width: none; font-size: 16px; }
+  .flow-summary { gap: 6px; margin: 8px 0 10px; }
+  .fs-item {
+    flex: 1 1 calc(50% - 6px);
+    justify-content: center;
+    padding: 7px 8px;
+    font-size: 12px;
+    white-space: normal;
+    text-align: center;
+  }
 }
 
 .realized-kpis {

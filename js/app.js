@@ -1034,12 +1034,14 @@
     if (!body) return;
     var tab = state.flowTab || "trades";
     var head = $("flow-head"), foot = $("flow-foot"), empty = $("flow-empty");
+    var summary = $("flow-summary");
     // 用卡片自身宽度判断（面板内约 700px，手机约 380px），避免面板里横向溢出
     var host = body.closest(".flow-card");
     var cw = host ? host.getBoundingClientRect().width : 0;
     var narrow = (cw ? cw : window.innerWidth) < 860;
     if (!ev) {
       head.innerHTML = ""; body.innerHTML = ""; foot.innerHTML = "";
+      if (summary) summary.innerHTML = "";
       if (empty) { empty.hidden = false; empty.textContent = "当前快照不含流水数据（历史复现时不可用）。"; }
       return;
     }
@@ -1221,6 +1223,14 @@
       if (!list.length) empty.textContent = isStock ? "近 90 天没有划往美股账户的记录。" : "近 90 天没有内部划转记录。";
     }
 
+    if (summary) {
+      summary.innerHTML = footCells
+        .filter(function (c) { return c && c.t !== ""; })
+        .map(function (c) {
+          return '<span class="fs-item ' + (c.c || "") + '">' + c.t + "</span>";
+        }).join("");
+    }
+
     function td(c) {
       if (c.sub) {
         return '<td class="' + (c.c || "") + '">' +
@@ -1238,7 +1248,7 @@
     body.innerHTML = rows.map(function (cells) {
       return "<tr>" + cells.map(td).join("") + "</tr>";
     }).join("");
-    var footHtml = "<tr>" + footCells.map(td).join("") + "</tr>";
+    var footHtml = "";
     if (tab === "flows") {
       var ndx = ev.net_deposit || {};
       if (state.flowCoin) {
