@@ -1,42 +1,55 @@
 {
-  "updated_at": "2026-12-14T23:00:54+08:00",
+  "updated_at": "2026-12-15T00:19:01+08:00",
   "since": "2026-11-13 12:00",
-  "fills": 54,
+  "fills": 58,
   "cost_total_usdt": {
     "BTC": 8000.6189,
     "SOL": 0.0,
     "BGB": 0,
-    "USDC": 36.4933,
+    "USDC": 2638.0533,
     "XAUT": 0.0,
-    "USDGO": 6639.1162,
+    "USDGO": 4037.0172,
     "RAY": 0.0
   },
   "realized_usdt": {
-    "USDGO": 3004.6123,
+    "USDGO": 5606.1723,
     "RAY": 10.1317,
     "XAUT": 368.0394,
     "SOL": 2648.1833
   },
   "qty_net": {
     "BTC": 0.037772,
-    "USDC": -7121.1467,
+    "USDC": -4520.9908,
     "XAUT": -0.0004,
-    "USDGO": 6633.7606,
+    "USDGO": 4033.7606,
     "RAY": -8.05,
     "SOL": -44.1024
   },
-  "qty_net_recent": {},
+  "qty_net_recent": {
+    "USDGO": -2600.0,
+    "USDC": 2600.1559
+  },
   "converts": 0,
   "convert_cost_usdt": 0.0,
   "recent_days": 3,
   "qty_mode": "delta",
   "realized_pnl_usdt": {
-    "USDGO": 0.9644,
+    "USDGO": 0.4253,
     "RAY": 10.1317,
     "XAUT": -12.8664,
     "SOL": -940.9333
   },
   "sell_entries": [
+    {
+      "date": "2026-12-15 00:11",
+      "coin": "USDGO",
+      "shares": 2600.0,
+      "price": 1.0006,
+      "cost_price": 1.0008,
+      "proceeds": 2601.56,
+      "fee": 0.0,
+      "pnl_usdt": -0.539
+    },
     {
       "date": "2026-12-08 22:02",
       "coin": "SOL",

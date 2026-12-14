@@ -1,10 +1,58 @@
 {
- "updated_at": "2026-12-14T23:01:16+08:00",
+ "updated_at": "2026-12-15T00:19:16+08:00",
  "window": {
-  "start": "2026-09-17",
-  "end": "2026-12-14"
+  "start": "2026-09-18",
+  "end": "2026-12-15"
  },
  "trades": [
+  {
+   "date": "2026-12-15 00:12",
+   "date_day": "2026-12-15",
+   "coin": "USDC",
+   "side": "买入",
+   "qty": 1290.2291,
+   "price": 1.00054,
+   "quote_usdt": 1290.9258,
+   "fee": "USDC 0.0",
+   "symbol": "USDCUSDT",
+   "ref": "1516403639477608452"
+  },
+  {
+   "date": "2026-12-15 00:12",
+   "date_day": "2026-12-15",
+   "coin": "USDC",
+   "side": "买入",
+   "qty": 499.7301,
+   "price": 1.00054,
+   "quote_usdt": 500.0,
+   "fee": "USDC 0.0",
+   "symbol": "USDCUSDT",
+   "ref": "1516403639477608450"
+  },
+  {
+   "date": "2026-12-15 00:12",
+   "date_day": "2026-12-15",
+   "coin": "USDC",
+   "side": "买入",
+   "qty": 810.1967,
+   "price": 1.00054,
+   "quote_usdt": 810.6342,
+   "fee": "USDC 0.0",
+   "symbol": "USDCUSDT",
+   "ref": "1516403639477608448"
+  },
+  {
+   "date": "2026-12-15 00:11",
+   "date_day": "2026-12-15",
+   "coin": "USDGO",
+   "side": "卖出",
+   "qty": 2600.0,
+   "price": 1.0006,
+   "quote_usdt": 2601.56,
+   "fee": "USDT 0.0",
+   "symbol": "USDGOUSDT",
+   "ref": "1516403606640390144"
+  },
   {
    "date": "2026-12-11 15:48",
    "date_day": "2026-12-11",
@@ -2216,6 +2264,13 @@
  ],
  "earn_daily": [
   {
+   "day": "2026-12-15",
+   "coin": "USDGO",
+   "qty": 0.13614674,
+   "value_usdt": 0.136147,
+   "count": 1
+  },
+  {
    "day": "2026-12-14",
    "coin": "USDGO",
    "qty": 1.71317994,
@@ -4339,6 +4394,24 @@
  ],
  "transfers": [
   {
+   "date": "2026-12-15 00:13",
+   "day": "2026-12-15",
+   "coin": "USDC",
+   "qty": 2600.1559,
+   "value_usdt": 2600.1559,
+   "kind": "划入美股账户",
+   "ref": "1516403905806487552"
+  },
+  {
+   "date": "2026-12-15 00:11",
+   "day": "2026-12-15",
+   "coin": "USDGO",
+   "qty": 2600.0,
+   "value_usdt": 2600.0,
+   "kind": "理财账户划入",
+   "ref": "1516403594677211136"
+  },
+  {
    "date": "2026-12-11 15:49",
    "day": "2026-12-11",
    "coin": "USDGO",
@@ -6038,18 +6111,18 @@
  "net_deposit": {
   "baseline_usdt": 15065.0,
   "baseline_total_usdt": 17296.0,
-  "stock_part_usdt": 523.91,
+  "stock_part_usdt": 3124.06,
   "baseline_date": "2026-11-13",
   "deposit_after": 3575.75,
   "withdraw_after": 4813.68,
-  "computed_usdt": 15534.15,
+  "computed_usdt": 12934.0,
   "computed_total_usdt": 16058.06
  },
  "counts": {
-  "trades": 184,
-  "earn_daily": 277,
+  "trades": 188,
+  "earn_daily": 278,
   "earn_raw": 1,
   "flows": 18,
-  "transfers": 93
+  "transfers": 95
  }
 }
