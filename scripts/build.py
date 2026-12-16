@@ -33,7 +33,7 @@ import sources  # noqa: E402
 CST = timezone(timedelta(hours=8))
 # 页面版本（同时作为缓存键）：与 holdings.json 的 meta.version 保持一致。
 # 发布规则：每次上线改动 +0.0.1；分位到 10 进 1（1.0.9 → 1.1.0）。
-PAGE_VERSION = "1.9.8"
+PAGE_VERSION = "1.9.9"
 PAGE_DATE = ""  # 留空则使用构建当天日期，避免版本括号里的日期长期不变
 TRADITIONAL_GROUP = "traditional"
 CRYPTO_GROUP = "crypto"
@@ -1331,7 +1331,11 @@ def main():
 
     # ---- 传统已实现：来自后台手工录入的卖出记录 ----
     def load_trade_ledger(holdings, rate):
-        """手工卖出记录 → 传统已实现盈亏（CNY）。成本价取该标的当前成本价（平均成本法，卖出后不变）。"""
+        """手工卖出记录 → 传统已实现盈亏（CNY）。
+
+        成本价优先使用卖出记录登记时保存的 cost_price 快照；旧记录没有快照时，
+        再回退到该标的当前持仓成本价，使不同批次卖出可保留各自成本。
+        """
         cmap = {}
         for h in (holdings.get("traditional") or []):
             cmap[str(h.get("id") or "").upper()] = h
@@ -1346,7 +1350,7 @@ def main():
                 shares = float(e.get("shares") or 0)
                 price = float(e.get("price") or 0)
                 amount = float(e.get("amount") or 0) or shares * price
-                cp = float(h.get("cost_price") or e.get("cost_price") or 0)
+                cp = float(e.get("cost_price") or h.get("cost_price") or 0)
             except (TypeError, ValueError):
                 continue
             if shares <= 0 or cp <= 0:

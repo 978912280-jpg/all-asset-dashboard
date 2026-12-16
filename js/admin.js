@@ -359,8 +359,8 @@
   }
 
   function ledgerCost(r) {
-    // 清仓把持仓行删掉后，仍沿用登记时快照的成本价
-    return tradCost(r && r.id) || Number(r && r.cost_price) || 0;
+    // 已登记卖出记录优先使用登记时的成本快照；旧记录缺快照时才回退当前持仓成本。
+    return Number(r && r.cost_price) || tradCost(r && r.id) || 0;
   }
 
   function parseDecimal(v) {
