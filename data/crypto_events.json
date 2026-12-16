@@ -1,8 +1,8 @@
 {
- "updated_at": "2026-12-16T23:01:17+08:00",
+ "updated_at": "2026-12-17T01:23:01+08:00",
  "window": {
-  "start": "2026-09-19",
-  "end": "2026-12-16"
+  "start": "2026-09-20",
+  "end": "2026-12-17"
  },
  "trades": [
   {
@@ -2288,6 +2288,13 @@
  ],
  "earn_daily": [
   {
+   "day": "2026-12-17",
+   "coin": "USDGO",
+   "qty": 0.0913437,
+   "value_usdt": 0.091344,
+   "count": 1
+  },
+  {
    "day": "2026-12-16",
    "coin": "USDGO",
    "qty": 0.4965438,
@@ -4425,6 +4432,15 @@
  ],
  "transfers": [
   {
+   "date": "2026-12-16 23:05",
+   "day": "2026-12-16",
+   "coin": "USDC",
+   "qty": 1000.0899,
+   "value_usdt": 1000.0899,
+   "kind": "划入美股账户",
+   "ref": "1517111691976658944"
+  },
+  {
    "date": "2026-12-16 22:55",
    "day": "2026-12-16",
    "coin": "USDGO",
@@ -6151,18 +6167,18 @@
  "net_deposit": {
   "baseline_usdt": 15065.0,
   "baseline_total_usdt": 17296.0,
-  "stock_part_usdt": 3124.06,
+  "stock_part_usdt": 4124.15,
   "baseline_date": "2026-11-13",
   "deposit_after": 3575.75,
   "withdraw_after": 4813.68,
-  "computed_usdt": 12934.0,
+  "computed_usdt": 11933.91,
   "computed_total_usdt": 16058.06
  },
  "counts": {
   "trades": 190,
-  "earn_daily": 279,
+  "earn_daily": 280,
   "earn_raw": 1,
   "flows": 18,
-  "transfers": 96
+  "transfers": 97
  }
 }
