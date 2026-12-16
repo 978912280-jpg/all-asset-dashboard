@@ -1,10 +1,34 @@
 {
- "updated_at": "2026-12-16T11:00:29+08:00",
+ "updated_at": "2026-12-16T23:01:17+08:00",
  "window": {
   "start": "2026-09-19",
   "end": "2026-12-16"
  },
  "trades": [
+  {
+   "date": "2026-12-16 22:56",
+   "date_day": "2026-12-16",
+   "coin": "USDC",
+   "side": "买入",
+   "qty": 1000.0899,
+   "price": 1.0009,
+   "quote_usdt": 1000.99,
+   "fee": "USDC 0.0",
+   "symbol": "USDCUSDT",
+   "ref": "1517109385253101568"
+  },
+  {
+   "date": "2026-12-16 22:55",
+   "date_day": "2026-12-16",
+   "coin": "USDGO",
+   "side": "卖出",
+   "qty": 1000.0,
+   "price": 1.001,
+   "quote_usdt": 1001.0,
+   "fee": "USDT 0.0",
+   "symbol": "USDGOUSDT",
+   "ref": "1517109250032922624"
+  },
   {
    "date": "2026-12-15 00:12",
    "date_day": "2026-12-15",
@@ -4401,6 +4425,15 @@
  ],
  "transfers": [
   {
+   "date": "2026-12-16 22:55",
+   "day": "2026-12-16",
+   "coin": "USDGO",
+   "qty": 1000.0,
+   "value_usdt": 1000.0,
+   "kind": "理财账户划入",
+   "ref": "1517109194054717441"
+  },
+  {
    "date": "2026-12-15 00:13",
    "day": "2026-12-15",
    "coin": "USDC",
@@ -6126,10 +6159,10 @@
   "computed_total_usdt": 16058.06
  },
  "counts": {
-  "trades": 188,
+  "trades": 190,
   "earn_daily": 279,
-  "earn_raw": 0,
+  "earn_raw": 1,
   "flows": 18,
-  "transfers": 95
+  "transfers": 96
  }
 }
