@@ -33,7 +33,7 @@ import sources  # noqa: E402
 CST = timezone(timedelta(hours=8))
 # 页面版本（同时作为缓存键）：与 holdings.json 的 meta.version 保持一致。
 # 发布规则：每次上线改动 +0.0.1；分位到 10 进 1（1.0.9 → 1.1.0）。
-PAGE_VERSION = "1.9.9"
+PAGE_VERSION = "2.0.0"
 PAGE_DATE = ""  # 留空则使用构建当天日期，避免版本括号里的日期长期不变
 TRADITIONAL_GROUP = "traditional"
 CRYPTO_GROUP = "crypto"
@@ -1451,17 +1451,21 @@ def main():
             actual = float(row.get("shares") or 0)
             if expected > 0 and actual > 0 and usdt > 0:
                 gap = expected - actual
-                bought = float(qty_net.get(coin) or 0)
                 # 只有「最近几天」的成交才可能处于快照滞后；更早的成交早已落户，
-                # 剩余缺口来自生息/派息等 0 成本增发，不应再扣住成本（否则成本价被永久钉死）。
-                recent = (float(qty_recent.get(coin, 0.0) or 0.0) if qty_recent else bought)
-                # 只把「本次买入尚未体现到份额」的部分暂缓；缺口若超过成交净数量，
-                # 说明是质押/空投等非成交原因导致份额变动，不做成本调整。
-                if gap > max(1e-9, expected * 1e-5) and gap <= recent + max(1e-9, expected * 1e-5):
+                # 剩余缺口来自生息/派息、合约盈亏/费用或划转口径，不应再扣住成本。
+                # qty_recent 为空字典表示最近窗口确实没有成交，不能回退到校准后的全部净买入。
+                recent = float(qty_recent.get(coin, 0.0) or 0.0)
+                # 只把「本次买入尚未体现到份额」的部分暂缓；缺口若超过最近成交净数量，
+                # 说明是质押/空投/合约盈亏等非现货成交原因导致份额变动，不做成本调整。
+                eps = max(1e-9, expected * 1e-5)
+                if gap > eps and gap <= recent + eps:
                     pending_usdt = gap * (usdt / expected)
                     usdt = max(0.0, usdt - pending_usdt)
                     print("      %s 有 %.8f 尚未进入份额，暂缓 %.2f USDT 成本" % (coin, gap, pending_usdt))
-                elif actual > expected + max(1e-9, expected * 1e-5):
+                elif gap > eps and recent <= eps:
+                    print("      %s 份额差 %.8f，但最近窗口无净成交，不暂缓成本（可能来自合约盈亏/费用/划转）" % (
+                        coin, gap))
+                elif actual > expected + eps:
                     print("      %s 份额比成交多 %.8f（质押/空投等 0 成本增发），成本价自动摊薄" % (
                         coin, actual - expected))
             row["cost_pending_usdt"] = r2(pending_usdt, 4) if pending_usdt else 0
