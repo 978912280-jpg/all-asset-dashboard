@@ -151,7 +151,7 @@ Token 建议单独建一个 **fine-grained PAT**，只授权本仓库、只勾 *
 
 - 首页顶部与页脚显示的 `v1.0.x` 取自 `data/holdings.json` 的 `meta.version`。
 - 每次发布新的页面改动，版本号 **+0.0.1**；分位到 10 进 1：`1.0.9 → 1.1.0`，`1.9.9 → 2.0.0`。
-- 发布时必须同时改三处，保持一致：`data/holdings.json` 的 `meta.version`、`scripts/build.py` 的 `PAGE_VERSION`、`index.html`/`admin.html` 的 `data-page-version` 与 `css/js?v=`。
+- 发布时必须同时改一致：`data/holdings.json` 的 `meta.version` 与 `meta.version_date`、`scripts/build.py` 的 `PAGE_VERSION` 与 `PAGE_DATE`、`index.html`/`admin.html` 的 `data-page-version` 与 `css/js?v=`。
 - `PAGE_VERSION` 同时充当缓存键：页面加载时若发现 HTML 里的版本与 `dashboard.json` 的 `meta.page_version` 不一致，会自动带 `?pv=<版本>` 重新拉取，避免 Safari 缓存旧页面。
 
 ## 当日浮动收益的算法与份额滞后

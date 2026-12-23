@@ -33,8 +33,9 @@ import sources  # noqa: E402
 CST = timezone(timedelta(hours=8))
 # 页面版本（同时作为缓存键）：与 holdings.json 的 meta.version 保持一致。
 # 发布规则：每次上线改动 +0.0.1；分位到 10 进 1（1.0.9 → 1.1.0）。
-PAGE_VERSION = "2.0.0"
-PAGE_DATE = ""  # 留空则使用构建当天日期，避免版本括号里的日期长期不变
+PAGE_VERSION = "2.0.1"
+# 版本发布日期：仅在版本号变更时同步；每日快照构建不更新这个日期。
+PAGE_DATE = "2026.12.24"
 TRADITIONAL_GROUP = "traditional"
 CRYPTO_GROUP = "crypto"
 CASH_GROUP = "cash"
@@ -1881,7 +1882,7 @@ def main():
             "title": "全维度资产统计",
             "subtitle": "传统股票/基金 + 加密货币 合并统计 · 份额 × 价格 = 市值",
             "version": PAGE_VERSION,  # 以代码里的版本为准，避免 holdings 里的旧版本号把页面版本带回旧值
-            "version_date": PAGE_DATE or datetime.now(CST).strftime("%Y.%m.%d"),
+            "version_date": (holdings.get("meta") or {}).get("version_date") or PAGE_DATE,
             "generated_at": generated_at,
             "build_source": build_source,
             "crypto_price_mode": crypto_meta.get("price_mode"),
